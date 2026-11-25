@@ -12,7 +12,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
-public class CounselingService extends AbstractService {
+public class CounselingService extends BaseService {
 
     @Autowired
     private CounselingRepository repository;

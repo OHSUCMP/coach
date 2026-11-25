@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class BloodPressureService extends AbstractService {
+public class BloodPressureService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${fhir.bp-writeback-strategy}")

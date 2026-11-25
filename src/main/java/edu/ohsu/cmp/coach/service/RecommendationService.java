@@ -49,7 +49,7 @@ import java.math.RoundingMode;
 import java.util.*;
 
 @Service
-public class RecommendationService extends AbstractService {
+public class RecommendationService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private static final boolean TESTING = false;   // true: use hard-coded 'canned' responses from CQF Ruler (fast, cheap)

@@ -18,7 +18,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class HypotensionAdverseEventService extends AbstractService {
+public class HypotensionAdverseEventService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private static final int LOOKBACK_DAYS = 14;
 

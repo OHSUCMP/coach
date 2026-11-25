@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.Optional;
 
 @Service
-public class PatientService extends AbstractService {
+public class PatientService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${security.salt}")

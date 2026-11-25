@@ -22,7 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 
 @Service
-public class MedicationService extends AbstractService {
+public class MedicationService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Autowired

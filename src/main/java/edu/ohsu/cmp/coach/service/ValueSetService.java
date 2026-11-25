@@ -13,7 +13,7 @@ import java.util.*;
 
 @Service
 @Transactional
-public class ValueSetService extends AbstractService {
+public class ValueSetService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Autowired

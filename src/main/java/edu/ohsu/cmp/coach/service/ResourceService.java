@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Service
-public class ResourceService extends AbstractService {
+public class ResourceService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${site-specific-resources.pdf-folder.path}")

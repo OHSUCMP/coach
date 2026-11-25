@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
-public class GoalService extends AbstractService {
+public class GoalService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${security.salt}")
