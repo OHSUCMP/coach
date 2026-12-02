@@ -63,6 +63,7 @@ public class UserWorkspace {
     private static final String CACHE_SMOKING_OBSERVATIONS = "SmokingObservations";
     private static final String CACHE_DRINKING_OBSERVATIONS = "DrinkingObservations";
     private static final String CACHE_OTHER_SUPPLEMENTAL_RESOURCES = "OtherSupplementalResources";
+    private static final String CACHE_PREVENT_RESOURCES = "PREVENTResources";
 
     private final ApplicationContext ctx;
     private final String sessionId;
@@ -918,6 +919,43 @@ public class UserWorkspace {
                 }
 
                 logger.info("DONE building Supplemental Resources for session={} (size={}, took {}ms)",
+                        sessionId, compositeBundle.size(), System.currentTimeMillis() - start);
+
+                return compositeBundle.getBundle();
+            }
+        });
+    }
+
+    public Bundle getPREVENTResources() {
+        return bundleCache.get(CACHE_PREVENT_RESOURCES, new Function<String, Bundle>() {
+            @Override
+            public Bundle apply(String s) {
+                long start = System.currentTimeMillis();
+                logger.info("BEGIN build PREVENT Resources for session={}", sessionId);
+
+                EHRService svc = ctx.getBean(EHRService.class);
+                CompositeBundle compositeBundle = new CompositeBundle();
+
+                try {
+                    String lookback = fcm.isDrinkingIncludeLookbackInQuery() ?
+                            fcm.getDrinkingLookbackPeriod() :
+                            null;
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getDrinkingCodings()), lookback, null));
+                } catch (Exception e) {
+                    if (e instanceof ForbiddenOperationException) {
+                        logger.warn("attempt to retrieve Alcohol Drinking Observations was forbidden - will not include Alcohol Drinking Observations for this session");
+                        auditService.doAudit(sessionId, AuditSeverity.WARN, "cache population", "retrieving Alcohol Drinking Observations was forbidden");
+                    } else if (e instanceof InvalidRequestException) {
+                        logger.error("attempt to retrieve Alcohol Drinking Observations triggered an InvalidRequestException - will not include Alcohol Drinking Observations for this session");
+                        auditService.doAudit(sessionId, AuditSeverity.ERROR, "cache population", "invalid request retrieving Alcohol Drinking Observations");
+                    } else if (e instanceof RuntimeException) {
+                        throw (RuntimeException) e;
+                    } else {
+                        throw new RuntimeException(e);
+                    }
+                }
+
+                logger.info("DONE building Alcohol Drinking Observations for session={} (size={}, took {}ms)",
                         sessionId, compositeBundle.size(), System.currentTimeMillis() - start);
 
                 return compositeBundle.getBundle();
