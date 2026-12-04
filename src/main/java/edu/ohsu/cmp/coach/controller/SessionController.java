@@ -85,7 +85,7 @@ public class SessionController extends BaseController {
         return "health";
     }
 
-    @GetMapping("launch-provider") // launch-ehr is deprecated
+    @GetMapping(value = {"launch-provider", "launch-ehr"} ) // launch-ehr is deprecated
     public String launchProvider(HttpSession session, Model model) {
         sessionService.forceExpiration(session.getId());
         setCommonViewComponents(model);
