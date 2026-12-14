@@ -1,4 +1,4 @@
-package edu.ohsu.cmp.coach.entity;
+package edu.ohsu.cmp.coach.entity.vsac;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;

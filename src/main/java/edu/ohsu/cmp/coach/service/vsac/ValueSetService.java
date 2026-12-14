@@ -1,8 +1,9 @@
-package edu.ohsu.cmp.coach.service;
+package edu.ohsu.cmp.coach.service.vsac;
 
-import edu.ohsu.cmp.coach.entity.Concept;
-import edu.ohsu.cmp.coach.entity.ValueSet;
-import edu.ohsu.cmp.coach.repository.ValueSetRepository;
+import edu.ohsu.cmp.coach.entity.vsac.Concept;
+import edu.ohsu.cmp.coach.entity.vsac.ValueSet;
+import edu.ohsu.cmp.coach.repository.vsac.ValueSetRepository;
+import edu.ohsu.cmp.coach.service.AbstractService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

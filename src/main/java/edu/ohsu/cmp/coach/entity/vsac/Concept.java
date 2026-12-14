@@ -1,4 +1,4 @@
-package edu.ohsu.cmp.coach.entity;
+package edu.ohsu.cmp.coach.entity.vsac;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.CreationTimestamp;
