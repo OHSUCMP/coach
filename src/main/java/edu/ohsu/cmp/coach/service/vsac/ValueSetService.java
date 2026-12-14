@@ -52,6 +52,7 @@ public class ValueSetService extends AbstractService {
             if (existing != null) {
                 logger.info("updating existing ValueSet with oid={}", oid);
                 existing.update(fresh);
+                existing.setUpdated(new Date());
                 repository.save(existing);
 
             } else {

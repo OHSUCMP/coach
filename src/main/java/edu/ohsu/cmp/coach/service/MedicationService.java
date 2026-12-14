@@ -1,5 +1,6 @@
 package edu.ohsu.cmp.coach.service;
 
+import edu.ohsu.cmp.coach.entity.vsac.ValueSet;
 import edu.ohsu.cmp.coach.exception.ConfigurationException;
 import edu.ohsu.cmp.coach.exception.DataException;
 import edu.ohsu.cmp.coach.model.MedicationModel;
@@ -14,9 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class MedicationService extends AbstractService {
@@ -37,9 +36,21 @@ public class MedicationService extends AbstractService {
     @Scheduled(cron = "${antihypertensive.medication.valueset.refresh-cron}") // 0 0 5 * * SUN
     public void refreshAntihypertensiveMedicationValueSets() {
         logger.info("refreshing anti-hypertensive medication ValueSets -");
+
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(new Date());
+        cal.add(Calendar.DAY_OF_MONTH, -14);
+        Date twoWeeksAgo = cal.getTime();   // don't update any more often than once every two weeks.  this should only
+                                            // apply if the application is restarted.  under normal circumstances,
+                                            // this function will get called monthly by the scheduler
+
         for (String oid : getAntihypertensiveMedicationValueSetOIDsList()) {
             try {
-                valueSetService.refresh(oid);
+                ValueSet existing = valueSetService.getValueSet(oid);
+                if (existing == null || existing.getUpdated().before(twoWeeksAgo)) {
+                    valueSetService.refresh(oid);
+                }
+
             } catch (Exception e) {
                 logger.error("caught {} refreshing ValueSet with OID={} - {}", e.getClass().getName(), oid, e.getMessage(), e);
             }
