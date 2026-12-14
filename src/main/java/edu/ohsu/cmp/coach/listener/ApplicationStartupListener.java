@@ -1,5 +1,6 @@
 package edu.ohsu.cmp.coach.listener;
 
+import edu.ohsu.cmp.coach.service.MedicationFlagService;
 import edu.ohsu.cmp.coach.service.MedicationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -13,8 +14,12 @@ public class ApplicationStartupListener implements ApplicationListener<Applicati
     @Autowired
     private MedicationService medicationService;
 
+    @Autowired
+    private MedicationFlagService medicationFlagService;
+
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         medicationService.refreshAntihypertensiveMedicationValueSets();
+        medicationFlagService.refreshRxClassMembers();
     }
 }

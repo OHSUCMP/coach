@@ -19,8 +19,8 @@ public class FhirQueryManager {
     @Value("${Condition.Strategy}")             private FhirStrategy conditionStrategy;
     @Value("${Goal.Query}")                     private String goalQuery;
     @Value("${Goal.Strategy}")                  private FhirStrategy goalStrategy;
-    @Value("${MedicationStatement.Query}")      private String medicationStatementQuery;
-    @Value("${MedicationStatement.Strategy}")   private FhirStrategy medicationStatementStrategy;
+//    @Value("${MedicationStatement.Query}")      private String medicationStatementQuery;
+//    @Value("${MedicationStatement.Strategy}")   private FhirStrategy medicationStatementStrategy;
     @Value("${MedicationRequest.Query}")        private String medicationRequestQuery;
     @Value("${MedicationRequest.Strategy}")     private FhirStrategy medicationRequestStrategy;
     @Value("${Medication.Strategy}")            private FhirStrategy medicationStrategy;
@@ -78,13 +78,13 @@ public class FhirQueryManager {
         return goalStrategy;
     }
 
-    public String getMedicationStatementQuery() {
-        return medicationStatementQuery;
-    }
+//    public String getMedicationStatementQuery() {
+//        return medicationStatementQuery;
+//    }
 
-    public FhirStrategy getMedicationStatementStrategy() {
-        return medicationStatementStrategy;
-    }
+//    public FhirStrategy getMedicationStatementStrategy() {
+//        return medicationStatementStrategy;
+//    }
 
     public String getMedicationRequestQuery() {
         return medicationRequestQuery;
