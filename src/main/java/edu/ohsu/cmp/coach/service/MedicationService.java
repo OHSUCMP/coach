@@ -1,15 +1,12 @@
 package edu.ohsu.cmp.coach.service;
 
-import edu.ohsu.cmp.coach.entity.Concept;
-import edu.ohsu.cmp.coach.entity.ValueSet;
 import edu.ohsu.cmp.coach.exception.ConfigurationException;
 import edu.ohsu.cmp.coach.exception.DataException;
 import edu.ohsu.cmp.coach.model.MedicationModel;
-import edu.ohsu.cmp.coach.util.CodeSystemUtil;
+import edu.ohsu.cmp.coach.service.vsac.ValueSetService;
 import edu.ohsu.cmp.coach.util.FhirUtil;
 import org.hl7.fhir.r4.model.Bundle;
 import org.hl7.fhir.r4.model.MedicationRequest;
-import org.hl7.fhir.r4.model.MedicationStatement;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,11 +22,17 @@ import java.util.List;
 public class MedicationService extends AbstractService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
+    private static final List<String> ANTIHYPERTENSIVE_RXCLASS_LIST = Arrays.asList("C02", "C03", "C07", "C08", "C09");
+    private static final String CHOLESTEROL_RXCLASS = "C10";
+
     @Autowired
     private EHRService ehrService;
 
     @Autowired
     private ValueSetService valueSetService;
+
+    @Autowired
+    private MedicationFlagService medicationFlagService;
 
     @Scheduled(cron = "${antihypertensive.medication.valueset.refresh-cron}") // 0 0 5 * * SUN
     public void refreshAntihypertensiveMedicationValueSets() {
@@ -47,21 +50,20 @@ public class MedicationService extends AbstractService {
     public List<MedicationModel> buildMedications(String sessionId) throws DataException, ConfigurationException, IOException {
         List<MedicationModel> list = new ArrayList<>();
 
-        Bundle medicationStatementsBundle = ehrService.getMedicationStatements(sessionId);
-        if (medicationStatementsBundle != null && medicationStatementsBundle.hasEntry()) {
-            for (Bundle.BundleEntryComponent entry : medicationStatementsBundle.getEntry()) {
-                if (entry.hasResource() && entry.getResource() instanceof MedicationStatement) {
-                    MedicationStatement medicationStatement = (MedicationStatement) entry.getResource();
-                    list.add(new MedicationModel(medicationStatement));
-                }
-            }
-        }
+//        Bundle medicationStatementsBundle = ehrService.getMedicationStatements(sessionId);
+//        if (medicationStatementsBundle != null && medicationStatementsBundle.hasEntry()) {
+//            for (Bundle.BundleEntryComponent entry : medicationStatementsBundle.getEntry()) {
+//                if (entry.hasResource() && entry.getResource() instanceof MedicationStatement) {
+//                    MedicationStatement medicationStatement = (MedicationStatement) entry.getResource();
+//                    list.add(new MedicationModel(medicationStatement));
+//                }
+//            }
+//        }
 
         Bundle medicationRequestsBundle = ehrService.getMedicationRequests(sessionId);
         if (medicationRequestsBundle != null && medicationRequestsBundle.hasEntry()) {
             for (Bundle.BundleEntryComponent entry : medicationRequestsBundle.getEntry()) {
-                if (entry.hasResource() && entry.getResource() instanceof MedicationRequest) {
-                    MedicationRequest medicationRequest = (MedicationRequest) entry.getResource();
+                if (entry.hasResource() && entry.getResource() instanceof MedicationRequest medicationRequest) {
                     try {
                         list.add(new MedicationModel(medicationRequest, medicationRequestsBundle));
 
@@ -72,6 +74,10 @@ public class MedicationService extends AbstractService {
                     }
                 }
             }
+        }
+
+        for (MedicationModel mm : list) {
+            medicationFlagService.appendMedicationFlags(mm);
         }
 
         return list;
@@ -87,41 +93,28 @@ public class MedicationService extends AbstractService {
 
     private List<MedicationModel> getMedications(String sessionId, boolean includeAntihypertensive) {
         logger.debug("getting Medications for session {}, includeAntihypertensive={}", sessionId, includeAntihypertensive);
-        return filterByValueSet(userWorkspaceService.get(sessionId).getMedications(),
-                getAntihypertensiveMedicationValueSetOIDsList(),
+        return filterByRxClass(userWorkspaceService.get(sessionId).getMedications(),
+                ANTIHYPERTENSIVE_RXCLASS_LIST,
                 includeAntihypertensive);
+//        return filterByValueSet(userWorkspaceService.get(sessionId).getMedications(),
+//                getAntihypertensiveMedicationValueSetOIDsList(),
+//                includeAntihypertensive);
     }
 
-    private List<MedicationModel> filterByValueSet(List<MedicationModel> list, String valueSetOID, boolean includeOnMatch) {
-        return filterByValueSet(list, Arrays.asList(valueSetOID), includeOnMatch);
-    }
-
-    private List<MedicationModel> filterByValueSet(List<MedicationModel> list, List<String> valueSetOIDList, boolean includeOnMatch) {
+    private List<MedicationModel> filterByRxClass(List<MedicationModel> list, List<String> rxClassList, boolean includeOnMatch) {
         if (list == null) return null;
 
         List<MedicationModel> filtered = new ArrayList<>();
 
         logger.debug("in filterByValueSet(includeOnMatch={}) - list.size() = {}", includeOnMatch, list.size());
 
-        List<Concept> concepts = new ArrayList<>();
-        for (String oid : valueSetOIDList) {
-            ValueSet valueSet = valueSetService.getValueSet(oid);
-            if (valueSet != null && valueSet.getConcepts() != null) {
-                concepts.addAll(valueSet.getConcepts());
-            } else {
-                logger.warn("ValueSet with OID={} does not exist and / or has no concepts!", oid);
-            }
-        }
-
-        logger.debug("filtering Medications -");
         for (MedicationModel item : list) {
             logger.debug(" - processing {} (id={}) -", item.getDescription(), item.getSourceId());
 
             boolean matches = false;
-            for (Concept c : concepts) {
-                String codeSystem = CodeSystemUtil.getUrl(c.getCodeSystem());
-                if (item.matches(codeSystem, c.getCode())) {
-                    logger.debug("   - matches codeSystem={}, code={}!", codeSystem, c.getCode());
+            for (String rxClass : rxClassList) {
+                if (item.hasRxClass(rxClass)) {
+                    logger.debug("   - matches rxClass={}!", rxClass);
                     matches = true;
                     break;
                 }
@@ -136,6 +129,51 @@ public class MedicationService extends AbstractService {
 
         return filtered;
     }
+
+//    private List<MedicationModel> filterByValueSet(List<MedicationModel> list, String valueSetOID, boolean includeOnMatch) {
+//        return filterByValueSet(list, Arrays.asList(valueSetOID), includeOnMatch);
+//    }
+//
+//    private List<MedicationModel> filterByValueSet(List<MedicationModel> list, List<String> valueSetOIDList, boolean includeOnMatch) {
+//        if (list == null) return null;
+//
+//        List<MedicationModel> filtered = new ArrayList<>();
+//
+//        logger.debug("in filterByValueSet(includeOnMatch={}) - list.size() = {}", includeOnMatch, list.size());
+//
+//        List<Concept> concepts = new ArrayList<>();
+//        for (String oid : valueSetOIDList) {
+//            ValueSet valueSet = valueSetService.getValueSet(oid);
+//            if (valueSet != null && valueSet.getConcepts() != null) {
+//                concepts.addAll(valueSet.getConcepts());
+//            } else {
+//                logger.warn("ValueSet with OID={} does not exist and / or has no concepts!", oid);
+//            }
+//        }
+//
+//        logger.debug("filtering Medications -");
+//        for (MedicationModel item : list) {
+//            logger.debug(" - processing {} (id={}) -", item.getDescription(), item.getSourceId());
+//
+//            boolean matches = false;
+//            for (Concept c : concepts) {
+//                String codeSystem = CodeSystemUtil.getUrl(c.getCodeSystem());
+//                if (item.matches(codeSystem, c.getCode())) {
+//                    logger.debug("   - matches codeSystem={}, code={}!", codeSystem, c.getCode());
+//                    matches = true;
+//                    break;
+//                }
+//            }
+//
+//            if ((includeOnMatch && matches) || (!includeOnMatch && !matches)) {
+//                logger.debug("   - adding to filtered list");
+//                filtered.add(item);
+//            }
+//        }
+//        logger.debug("done filtering Medications.  filtered.size() = {}", filtered.size());
+//
+//        return filtered;
+//    }
 
     private List<String> getAntihypertensiveMedicationValueSetOIDsList() {
         String csv = env.getProperty("antihypertensive.medication.valueset.oid.csv");
