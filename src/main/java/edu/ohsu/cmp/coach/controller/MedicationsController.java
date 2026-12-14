@@ -36,7 +36,7 @@ public class MedicationsController extends BaseController {
             List<MedicationModel> antihypertensiveMedications = filterDuplicates(medicationService.getAntihypertensiveMedications(sessionId));
             antihypertensiveMedications.sort((o1, o2) -> StringUtils.compare(o1.getDescription(), o2.getDescription()));
 
-            List<MedicationModel> otherMedications = filterDuplicates(medicationService.getOtherMedications(sessionId));
+            List<MedicationModel> otherMedications = filterDuplicates(medicationService.getNonAntihypertensiveMedications(sessionId));
             otherMedications.sort((o1, o2) -> StringUtils.compare(o1.getDescription(), o2.getDescription()));
 
             model.addAttribute("antihypertensiveMedications", antihypertensiveMedications);

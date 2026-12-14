@@ -23,7 +23,7 @@ public class MedicationService extends AbstractService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private static final List<String> ANTIHYPERTENSIVE_RXCLASS_LIST = Arrays.asList("C02", "C03", "C07", "C08", "C09");
-    private static final String CHOLESTEROL_RXCLASS = "C10";
+    private static final List<String> CHOLESTEROL_LOWERING_RXCLASS_LIST = List.of("C10");
 
     @Autowired
     private EHRService ehrService;
@@ -83,22 +83,22 @@ public class MedicationService extends AbstractService {
         return list;
     }
 
+    public List<MedicationModel> getCholesterolLoweringMedications(String sessionId) {
+        return filterByRxClass(userWorkspaceService.get(sessionId).getMedications(),
+                CHOLESTEROL_LOWERING_RXCLASS_LIST,
+                true);
+    }
+
     public List<MedicationModel> getAntihypertensiveMedications(String sessionId) {
-        return getMedications(sessionId, true);
-    }
-
-    public List<MedicationModel> getOtherMedications(String sessionId) {
-        return getMedications(sessionId, false);
-    }
-
-    private List<MedicationModel> getMedications(String sessionId, boolean includeAntihypertensive) {
-        logger.debug("getting Medications for session {}, includeAntihypertensive={}", sessionId, includeAntihypertensive);
         return filterByRxClass(userWorkspaceService.get(sessionId).getMedications(),
                 ANTIHYPERTENSIVE_RXCLASS_LIST,
-                includeAntihypertensive);
-//        return filterByValueSet(userWorkspaceService.get(sessionId).getMedications(),
-//                getAntihypertensiveMedicationValueSetOIDsList(),
-//                includeAntihypertensive);
+                true);
+    }
+
+    public List<MedicationModel> getNonAntihypertensiveMedications(String sessionId) {
+        return filterByRxClass(userWorkspaceService.get(sessionId).getMedications(),
+                ANTIHYPERTENSIVE_RXCLASS_LIST,
+                false);
     }
 
     private List<MedicationModel> filterByRxClass(List<MedicationModel> list, List<String> rxClassList, boolean includeOnMatch) {
