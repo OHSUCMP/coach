@@ -281,107 +281,107 @@ public class EHRService extends AbstractService {
         );
     }
 
-    public Bundle getMedicationStatements(String sessionId) throws DataException, ConfigurationException, IOException {
-        logger.info("getting MedicationStatements for session={}", sessionId);
-        UserWorkspace workspace = userWorkspaceService.get(sessionId);
-        FHIRCredentialsWithClient fcc = workspace.getFhirCredentialsWithClient();
-
-        final List<Coding> validRouteCodings = getValidMedicationRouteCodings();
-        final List<Coding> validFormCodings = getValidMedicationFormCodings();
-
-        Bundle bundle = fhirService.search(fcc, workspace.getFhirQueryManager().getMedicationStatementStrategy(),
-                workspace.getVendorTransformer().getMedicationStatementQuery(fcc.getCredentials().getPatientId()),
-                new Function<ResourceWithBundle, Boolean>() {
-                    @Override
-                    public Boolean apply(ResourceWithBundle resourceWithBundle) {
-                        Resource resource = resourceWithBundle.getResource();
-                        if (resource instanceof MedicationStatement) {
-                            MedicationStatement ms = (MedicationStatement) resource;
-                            if (ms.getStatus() != MedicationStatement.MedicationStatementStatus.ACTIVE) {
-                                logger.debug("removing MedicationStatement {} - invalid status", ms.getId());
-                                return false;
-                            }
-
-                            boolean hasGoodRoute = false;
-                            boolean hasGoodForm = false;
-
-                            if (ms.hasDosage()) {
-                                for (Dosage d : ms.getDosage()) {
-                                    if (d.hasRoute() && FhirUtil.hasCoding(d.getRoute(), validRouteCodings)) {
-                                        hasGoodRoute = true;
-                                        break;
-                                    }
-                                }
-                            }
-
-                            if ( ! hasGoodRoute && ms.hasMedicationReference()) {
-                                logger.debug("invalid or missing route for MedicationStatement {} - checking medication form", ms.getId());
-                                Bundle bundle = resourceWithBundle.getBundle();
-
-                                Medication m = null;
-                                try {
-                                    m = FhirUtil.getResourceFromContainedOrBundleByReference(ms, bundle, Medication.class, ms.getMedicationReference());
-                                    if (m == null) {
-                                        m = fhirService.readByReference(fcc, workspace.getFhirQueryManager().getMedicationStrategy(),
-                                                Medication.class, ms.getMedicationReference());
-                                    }
-
-                                } catch (Exception e) {
-                                    logger.error("caught {} attempting to obtain Medication for MedicationStatement {} - {}",
-                                            e.getClass().getName(), ms.getId(), e.getMessage(), e);
-                                }
-
-                                if (m != null && m.hasForm() && FhirUtil.hasCoding(m.getForm(), validFormCodings)) {
-                                    hasGoodForm = true;
-                                }
-                            }
-
-                            if ( ! hasGoodRoute && ! hasGoodForm ) {
-                                logger.debug("removing MedicationStatement {} - invalid route and form", ms.getId());
-                                return false;
-                            }
-                        }
-                        return true;
-                    }
-                }, null
-        );
-
-        if (bundle == null) return null;    // optional considering MedicationRequest
-
-        if (bundle.hasEntry()) {
-            // creating a separate bundle for Medications, instead of adding them directly to the main
-            // bundle while iterating over it (below).  this prevents ConcurrentModificationException
-            Bundle medicationBundle = new Bundle();
-            medicationBundle.setType(Bundle.BundleType.COLLECTION);
-
-            for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
-                if (entry.hasResource() && entry.getResource() instanceof MedicationStatement) {
-                    MedicationStatement ms = (MedicationStatement) entry.getResource();
-                    if (ms.hasMedicationReference()) {
-                        try {
-                            if ( ! FhirUtil.resourceOrBundleContainsReference(ms, bundle, ms.getMedicationReference()) ) {
-                                Medication m = fhirService.readByReference(fcc, workspace.getFhirQueryManager().getMedicationStrategy(),
-                                        Medication.class, ms.getMedicationReference());
-                                if (m != null) {
-                                    medicationBundle.addEntry(new Bundle.BundleEntryComponent().setResource(m));
-                                }
-                            }
-
-                        } catch (Exception e) {
-                            logger.error("caught {} attempting to obtain Medication for MedicationStatement {} - {}",
-                                    e.getClass().getName(), ms.getId(), e.getMessage(), e);
-                        }
-                    }
-                }
-            }
-
-            if (medicationBundle.hasEntry()) {
-                bundle.getEntry().addAll(medicationBundle.getEntry());
-            }
-        }
-
-        return bundle;
-    }
+//    public Bundle getMedicationStatements(String sessionId) throws DataException, ConfigurationException, IOException {
+//        logger.info("getting MedicationStatements for session={}", sessionId);
+//        UserWorkspace workspace = userWorkspaceService.get(sessionId);
+//        FHIRCredentialsWithClient fcc = workspace.getFhirCredentialsWithClient();
+//
+//        final List<Coding> validRouteCodings = getValidMedicationRouteCodings();
+//        final List<Coding> validFormCodings = getValidMedicationFormCodings();
+//
+//        Bundle bundle = fhirService.search(fcc, workspace.getFhirQueryManager().getMedicationStatementStrategy(),
+//                workspace.getVendorTransformer().getMedicationStatementQuery(fcc.getCredentials().getPatientId()),
+//                new Function<ResourceWithBundle, Boolean>() {
+//                    @Override
+//                    public Boolean apply(ResourceWithBundle resourceWithBundle) {
+//                        Resource resource = resourceWithBundle.getResource();
+//                        if (resource instanceof MedicationStatement) {
+//                            MedicationStatement ms = (MedicationStatement) resource;
+//                            if (ms.getStatus() != MedicationStatement.MedicationStatementStatus.ACTIVE) {
+//                                logger.debug("removing MedicationStatement {} - invalid status", ms.getId());
+//                                return false;
+//                            }
+//
+//                            boolean hasGoodRoute = false;
+//                            boolean hasGoodForm = false;
+//
+//                            if (ms.hasDosage()) {
+//                                for (Dosage d : ms.getDosage()) {
+//                                    if (d.hasRoute() && FhirUtil.hasCoding(d.getRoute(), validRouteCodings)) {
+//                                        hasGoodRoute = true;
+//                                        break;
+//                                    }
+//                                }
+//                            }
+//
+//                            if ( ! hasGoodRoute && ms.hasMedicationReference()) {
+//                                logger.debug("invalid or missing route for MedicationStatement {} - checking medication form", ms.getId());
+//                                Bundle bundle = resourceWithBundle.getBundle();
+//
+//                                Medication m = null;
+//                                try {
+//                                    m = FhirUtil.getResourceFromContainedOrBundleByReference(ms, bundle, Medication.class, ms.getMedicationReference());
+//                                    if (m == null) {
+//                                        m = fhirService.readByReference(fcc, workspace.getFhirQueryManager().getMedicationStrategy(),
+//                                                Medication.class, ms.getMedicationReference());
+//                                    }
+//
+//                                } catch (Exception e) {
+//                                    logger.error("caught {} attempting to obtain Medication for MedicationStatement {} - {}",
+//                                            e.getClass().getName(), ms.getId(), e.getMessage(), e);
+//                                }
+//
+//                                if (m != null && m.hasForm() && FhirUtil.hasCoding(m.getForm(), validFormCodings)) {
+//                                    hasGoodForm = true;
+//                                }
+//                            }
+//
+//                            if ( ! hasGoodRoute && ! hasGoodForm ) {
+//                                logger.debug("removing MedicationStatement {} - invalid route and form", ms.getId());
+//                                return false;
+//                            }
+//                        }
+//                        return true;
+//                    }
+//                }, null
+//        );
+//
+//        if (bundle == null) return null;    // optional considering MedicationRequest
+//
+//        if (bundle.hasEntry()) {
+//            // creating a separate bundle for Medications, instead of adding them directly to the main
+//            // bundle while iterating over it (below).  this prevents ConcurrentModificationException
+//            Bundle medicationBundle = new Bundle();
+//            medicationBundle.setType(Bundle.BundleType.COLLECTION);
+//
+//            for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
+//                if (entry.hasResource() && entry.getResource() instanceof MedicationStatement) {
+//                    MedicationStatement ms = (MedicationStatement) entry.getResource();
+//                    if (ms.hasMedicationReference()) {
+//                        try {
+//                            if ( ! FhirUtil.resourceOrBundleContainsReference(ms, bundle, ms.getMedicationReference()) ) {
+//                                Medication m = fhirService.readByReference(fcc, workspace.getFhirQueryManager().getMedicationStrategy(),
+//                                        Medication.class, ms.getMedicationReference());
+//                                if (m != null) {
+//                                    medicationBundle.addEntry(new Bundle.BundleEntryComponent().setResource(m));
+//                                }
+//                            }
+//
+//                        } catch (Exception e) {
+//                            logger.error("caught {} attempting to obtain Medication for MedicationStatement {} - {}",
+//                                    e.getClass().getName(), ms.getId(), e.getMessage(), e);
+//                        }
+//                    }
+//                }
+//            }
+//
+//            if (medicationBundle.hasEntry()) {
+//                bundle.getEntry().addAll(medicationBundle.getEntry());
+//            }
+//        }
+//
+//        return bundle;
+//    }
 
     public Bundle getMedicationRequests(String sessionId) throws DataException, ConfigurationException, IOException {
         logger.info("getting MedicationRequests for session={}", sessionId);
@@ -461,8 +461,9 @@ public class EHRService extends AbstractService {
                 }, null
         );
 
-        if (bundle == null) return null;    // optional considering MedicationStatement
+        if (bundle == null) return null;
 
+        // todo : replace this code below with a supplementalResourceFunction in the call above to standardize
         if (bundle.hasEntry()) {
             // creating a separate bundle for Medications, instead of adding them directly to the main
             // bundle while iterating over it (below).  this prevents ConcurrentModificationException

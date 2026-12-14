@@ -133,13 +133,13 @@ public abstract class BaseVendorTransformer implements VendorTransformer {
         );
     }
 
-    @Override
-    public String getMedicationStatementQuery(String patientId) {
-        String medicationStatementQuery = workspace.getFhirQueryManager().getMedicationStatementQuery();
-        return buildQuery(medicationStatementQuery, params()
-                .add(TOKEN_SUBJECT, patientId)
-        );
-    }
+//    @Override
+//    public String getMedicationStatementQuery(String patientId) {
+//        String medicationStatementQuery = workspace.getFhirQueryManager().getMedicationStatementQuery();
+//        return buildQuery(medicationStatementQuery, params()
+//                .add(TOKEN_SUBJECT, patientId)
+//        );
+//    }
 
     @Override
     public String getMedicationRequestQuery(String patientId) {

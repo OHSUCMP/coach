@@ -64,9 +64,9 @@ public class RecommendationService extends AbstractService {
     @Value("#{new Boolean('${security.show-dev-errors}')}")
     private Boolean showDevErrors;
 
-    private List<String> cdsHookOrder;
+    private final List<String> cdsHookOrder;
 
-    private List<String> basicGroupAllowFilter;
+    private final List<String> basicGroupAllowFilter;
 
     @Autowired
     private BloodPressureService bpService;
@@ -116,14 +116,8 @@ public class RecommendationService extends AbstractService {
 
         // for users belonging to the "basic" randomization group, filter hooks to only those permitted for that cohort
         UserWorkspace workspace = userWorkspaceService.get(sessionId);
-        if (workspace.getActiveRandomizationGroup() == RandomizationGroup.BASIC && basicGroupAllowFilter.size() > 0) {
-            Iterator<CDSHook> iter = list.iterator();
-            while (iter.hasNext()) {
-                CDSHook item = iter.next();
-                if ( ! basicGroupAllowFilter.contains(item.getId()) ) {
-                    iter.remove();
-                }
-            }
+        if (workspace.getActiveRandomizationGroup() == RandomizationGroup.BASIC && ! basicGroupAllowFilter.isEmpty()) {
+            list.removeIf(item -> ! basicGroupAllowFilter.contains(item.getId()));
         }
 
         return list;
@@ -367,7 +361,7 @@ public class RecommendationService extends AbstractService {
         CompositeBundle bundle = new CompositeBundle();
 
         List<Counseling> list = counselingService.getLocalCounselingList(sessionId);
-        if (list.size() > 0) {
+        if ( ! list.isEmpty() ) {
             for (Counseling c : list) {
                 bundle.consume(buildLocalCounselingProcedure(patientId, c));
             }
@@ -421,7 +415,7 @@ public class RecommendationService extends AbstractService {
     private Bundle buildGoalsBundle(String sessionId, VendorTransformer transformer) throws DataException {
         CompositeBundle bundle = new CompositeBundle();
         List<GoalModel> list = goalService.getGoals(sessionId);
-        if (list.size() > 0) {
+        if ( ! list.isEmpty() ) {
             for (GoalModel gm : list) {
                 bundle.consume(transformer.transformOutgoingGoal(gm));
             }
@@ -444,7 +438,7 @@ public class RecommendationService extends AbstractService {
     private Bundle buildBPBundle(String sessionId, VendorTransformer transformer) throws DataException {
         CompositeBundle bundle = new CompositeBundle();
         List<BloodPressureModel> list = bpService.getBloodPressureReadings(sessionId);
-        if (list.size() > 0) {
+        if ( ! list.isEmpty() ) {
             for (BloodPressureModel bpm : list) {
                 bundle.consume(transformer.transformOutgoingBloodPressureReading(bpm));
             }
@@ -457,7 +451,7 @@ public class RecommendationService extends AbstractService {
     private Bundle buildPulseBundle(String sessionId, VendorTransformer transformer) throws DataException {
         CompositeBundle bundle = new CompositeBundle();
         List<PulseModel> list = pulseService.getPulseReadings(sessionId);
-        if (list.size() > 0) {
+        if ( ! list.isEmpty() ) {
             for (PulseModel pm : list) {
                 bundle.consume(transformer.transformOutgoingPulseReading(pm));
             }
@@ -494,7 +488,7 @@ public class RecommendationService extends AbstractService {
     private Bundle buildAdverseEventsBundle(String sessionId, String patientId) {
         CompositeBundle bundle = new CompositeBundle();
         List<AdverseEventModel> adverseEvents = adverseEventService.getAdverseEvents(sessionId);
-        if (adverseEvents.size() > 0) {
+        if ( ! adverseEvents.isEmpty() ) {
             for (AdverseEventModel adverseEvent : adverseEvents) {
                 bundle.consume(adverseEvent.toBundle(patientId, fcm));
             }
@@ -530,14 +524,15 @@ public class RecommendationService extends AbstractService {
         UserWorkspace workspace = userWorkspaceService.get(sessionId);
 
         List<MedicationModel> list = workspace.getMedications();
-        if (list.size() > 0) {
+        if ( ! list.isEmpty() ) {
             for (MedicationModel m : list) {
-                if (m.hasSourceMedicationStatement()) {
-                    bundle.consume(m.getSourceMedicationStatement());
-                } else if (m.hasSourceMedicationRequest()) {
+//                if (m.hasSourceMedicationStatement()) {
+//                    bundle.consume(m.getSourceMedicationStatement());
+//                } else
+                if (m.hasSourceMedicationRequest()) {
                     bundle.consume(m.getSourceMedicationRequest());
                     if (m.hasSourceMedicationRequestMedication()) {
-                        bundle.consume(m.getSourceMedicationRequestMedication());
+                        bundle.consume(m.getSourceMedication());
                     }
                 }
             }
