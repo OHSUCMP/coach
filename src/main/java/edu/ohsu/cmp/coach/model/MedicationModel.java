@@ -1,16 +1,23 @@
 package edu.ohsu.cmp.coach.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import edu.ohsu.cmp.coach.entity.MedicationFlag;
 import edu.ohsu.cmp.coach.exception.DataException;
+import edu.ohsu.cmp.coach.util.CodeSystemUtil;
 import edu.ohsu.cmp.coach.util.FhirUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.hl7.fhir.r4.model.*;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public class MedicationModel {
 
-    private MedicationStatement sourceMedicationStatement;
-    private MedicationRequest sourceMedicationRequest;
-    private Medication sourceMedicationRequestMedication;
+//    private MedicationStatement sourceMedicationStatement;
+    private final MedicationRequest sourceMedicationRequest;
+    private Medication sourceMedication;
 
     private String system;
     private String code;
@@ -22,52 +29,53 @@ public class MedicationModel {
     private String prescribingClinician;
     private String issues;
     private String priority;
+    private List<MedicationFlag> flags;
 
-    public MedicationModel(MedicationStatement ms) throws DataException {
-        sourceMedicationStatement = ms;
-
-        status = ms.getStatus().getDisplay();
-
-        CodeableConcept mcc = ms.getMedicationCodeableConcept();
-        description = mcc.getText();
-
-        if (mcc.getCoding().size() > 0) {       // only grab the first coding
-            Coding c = mcc.getCoding().get(0);
-            system = c.getSystem();
-            code = c.getCode();
-        }
-
-        if (ms.getEffectiveDateTimeType() != null) {
-            effectiveTimestamp = ms.getEffectiveDateTimeType().getValue().getTime();
-
-        } else if (ms.getEffectivePeriod() != null) {
-            effectiveTimestamp = ms.getEffectivePeriod().getEnd().getTime();
-
-        } else {
-            throw new DataException("missing effective date or period");
-        }
-
-        if (ms.hasReasonCode()) {
-            reason = ms.getReasonCodeFirstRep().getText();
-
-        } else if (ms.hasReasonReference()) {
-            // todo : grab the referenced resource and set reason = that resource's most appropriate description
-            reason = ms.getReasonReferenceFirstRep().getReference();
-
-        } else {
-            reason = "";
-        }
-
-        dose = ms.hasDosage() ? ms.getDosageFirstRep().getText() : "";
-
-        prescribingClinician = ""; // todo : set this.  not quite clear how to do that cleanly with MedicationStatement
-
-        issues = ""; // todo : set this.  not sure what this should be.  only here because it's specified in the MCC app,
-        //        and Dave wants this app to mirror the MCC system with respect to display of medications.
-        //        there isn't anything in the MedicationStatement resource that appears to fit
-
-        priority = "";  // todo : not sure where this should come from either
-    }
+//    public MedicationModel(MedicationStatement ms) throws DataException {
+//        sourceMedicationStatement = ms;
+//
+//        status = ms.getStatus().getDisplay();
+//
+//        CodeableConcept mcc = ms.getMedicationCodeableConcept();
+//        description = mcc.getText();
+//
+//        if (mcc.getCoding().size() > 0) {       // only grab the first coding
+//            Coding c = mcc.getCoding().get(0);
+//            system = c.getSystem();
+//            code = c.getCode();
+//        }
+//
+//        if (ms.getEffectiveDateTimeType() != null) {
+//            effectiveTimestamp = ms.getEffectiveDateTimeType().getValue().getTime();
+//
+//        } else if (ms.getEffectivePeriod() != null) {
+//            effectiveTimestamp = ms.getEffectivePeriod().getEnd().getTime();
+//
+//        } else {
+//            throw new DataException("missing effective date or period");
+//        }
+//
+//        if (ms.hasReasonCode()) {
+//            reason = ms.getReasonCodeFirstRep().getText();
+//
+//        } else if (ms.hasReasonReference()) {
+//            // todo : grab the referenced resource and set reason = that resource's most appropriate description
+//            reason = ms.getReasonReferenceFirstRep().getReference();
+//
+//        } else {
+//            reason = "";
+//        }
+//
+//        dose = ms.hasDosage() ? ms.getDosageFirstRep().getText() : "";
+//
+//        prescribingClinician = ""; // todo : set this.  not quite clear how to do that cleanly with MedicationStatement
+//
+//        issues = ""; // todo : set this.  not sure what this should be.  only here because it's specified in the MCC app,
+//        //        and Dave wants this app to mirror the MCC system with respect to display of medications.
+//        //        there isn't anything in the MedicationStatement resource that appears to fit
+//
+//        priority = "";  // todo : not sure where this should come from either
+//    }
 
     public MedicationModel(MedicationRequest mr, Bundle bundle) throws DataException {
         sourceMedicationRequest = mr;
@@ -85,7 +93,7 @@ public class MedicationModel {
                 throw new DataException("Medication not found contained or in bundle: " + reference);
 
             } else if (m.hasCode()) {
-                sourceMedicationRequestMedication = m;
+                sourceMedication = m;
                 cc = m.getCode();
 
             } else {
@@ -147,27 +155,27 @@ public class MedicationModel {
     }
 
     public boolean matches(String system, String code) {
-        if (StringUtils.equals(this.system, system) && StringUtils.equals(this.code, code)) {
+        if (CodeSystemUtil.matches(this.system, system) && StringUtils.equals(this.code, code)) {
             return true;
 
-        } else if (sourceMedicationStatement != null) {
-            for (Coding c : sourceMedicationStatement.getMedicationCodeableConcept().getCoding()) {
-                if (StringUtils.equals(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
-                    return true;
-                }
-            }
+//        } else if (sourceMedicationStatement != null) {
+//            for (Coding c : sourceMedicationStatement.getMedicationCodeableConcept().getCoding()) {
+//                if (CodeSystemUtil.matches(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
+//                    return true;
+//                }
+//            }
 
         } else if (sourceMedicationRequest != null) {
             if (sourceMedicationRequest.hasMedicationCodeableConcept()) {
                 for (Coding c : sourceMedicationRequest.getMedicationCodeableConcept().getCoding()) {
-                    if (StringUtils.equals(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
+                    if (CodeSystemUtil.matches(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
                         return true;
                     }
                 }
 
-            } else if (sourceMedicationRequest.hasMedicationReference() && sourceMedicationRequestMedication != null) {
-                for (Coding c : sourceMedicationRequestMedication.getCode().getCoding()) {
-                    if (StringUtils.equals(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
+            } else if (sourceMedicationRequest.hasMedicationReference() && sourceMedication != null) {
+                for (Coding c : sourceMedication.getCode().getCoding()) {
+                    if (CodeSystemUtil.matches(c.getSystem(), system) && StringUtils.equals(c.getCode(), code)) {
                         return true;
                     }
                 }
@@ -178,24 +186,58 @@ public class MedicationModel {
     }
 
     public String getSourceId() {
-        if (sourceMedicationStatement != null && sourceMedicationStatement.hasId()) {
-            return sourceMedicationStatement.getId();
+//        if (sourceMedicationStatement != null && sourceMedicationStatement.hasId()) {
+//            return sourceMedicationStatement.getId();
+//
+//        } else if (sourceMedicationRequest != null && sourceMedicationRequest.hasId()) {
+//            return sourceMedicationRequest.getId();
+//        }
 
-        } else if (sourceMedicationRequest != null && sourceMedicationRequest.hasId()) {
-            return sourceMedicationRequest.getId();
+        return sourceMedicationRequest != null && sourceMedicationRequest.hasId() ?
+                sourceMedicationRequest.getId() :
+                null;
+
+//        return null;
+    }
+
+    @JsonIgnore
+    public List<Coding> getCodings() {
+        return getCodings(null);
+    }
+
+    public List<Coding> getCodings(String system) {
+        Map<String, Coding> map = new LinkedHashMap<>();
+
+        if (sourceMedicationRequest.hasMedicationCodeableConcept()) {
+            for (Coding coding : sourceMedicationRequest.getMedicationCodeableConcept().getCoding()) {
+                if (system == null || (coding.hasSystem() && CodeSystemUtil.matches(system, coding.getSystem())) ) {
+                    String key = coding.getSystem() + "|" + coding.getCode();
+                    map.put(key, coding);
+                }
+            }
         }
 
-        return null;
-    }
-    @JsonIgnore
-    public boolean hasSourceMedicationStatement() {
-        return sourceMedicationStatement != null;
+        if (sourceMedication != null && sourceMedication.hasCode()) {
+            for (Coding coding : sourceMedication.getCode().getCoding()) {
+                if (system == null || (coding.hasSystem() && CodeSystemUtil.matches(system, coding.getSystem())) ) {
+                    String key = coding.getSystem() + "|" + coding.getCode();
+                    map.put(key, coding);
+                }
+            }
+        }
+
+        return new ArrayList<>(map.values());
     }
 
-    @JsonIgnore
-    public MedicationStatement getSourceMedicationStatement() {
-        return sourceMedicationStatement;
-    }
+//    @JsonIgnore
+//    public boolean hasSourceMedicationStatement() {
+//        return sourceMedicationStatement != null;
+//    }
+//
+//    @JsonIgnore
+//    public MedicationStatement getSourceMedicationStatement() {
+//        return sourceMedicationStatement;
+//    }
 
     @JsonIgnore
     public boolean hasSourceMedicationRequest() {
@@ -209,12 +251,12 @@ public class MedicationModel {
 
     @JsonIgnore
     public boolean hasSourceMedicationRequestMedication() {
-        return sourceMedicationRequestMedication != null;
+        return sourceMedication != null;
     }
 
     @JsonIgnore
-    public Medication getSourceMedicationRequestMedication() {
-        return sourceMedicationRequestMedication;
+    public Medication getSourceMedication() {
+        return sourceMedication;
     }
 
     public String getSystem() {
@@ -295,5 +337,17 @@ public class MedicationModel {
 
     public void setPriority(String priority) {
         this.priority = priority;
+    }
+
+    public boolean hasRxClass(String rxClass) {
+        return flags != null && flags.stream().anyMatch(f -> f.getRxClass().equals(rxClass));
+    }
+
+    public List<MedicationFlag> getFlags() {
+        return flags;
+    }
+
+    public void setFlags(List<MedicationFlag> flags) {
+        this.flags = flags;
     }
 }

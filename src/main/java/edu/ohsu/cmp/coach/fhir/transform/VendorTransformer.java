@@ -21,7 +21,7 @@ public interface VendorTransformer {
     String getObservationQuery(String patientId, String code, String lookbackPeriod);
     String getConditionQuery(String patientId, String category);
     String getGoalQuery(String patientId);
-    String getMedicationStatementQuery(String patientId);
+//    String getMedicationStatementQuery(String patientId);
     String getMedicationRequestQuery(String patientId);
     String getProcedureQuery(String patientId);
     String getServiceRequestQuery(String patientId);
