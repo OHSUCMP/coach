@@ -24,10 +24,10 @@ public class BloodPressureSummaryModel {
         bpList.addAll(list);
         bpList.sort((o1, o2) -> o1.getReadingDate().compareTo(o2.getReadingDate()) * -1); // sort newest first
 
-        if (bpList.size() > 0) {
-            mostRecentSystolic = bpList.get(0).getSystolic().getValue();
-            mostRecentDiastolic = bpList.get(0).getDiastolic().getValue();
-            mostRecentDate = bpList.get(0).getReadingDate();
+        if ( ! bpList.isEmpty() ) {
+            mostRecentSystolic = bpList.getFirst().getSystolic().getValue();
+            mostRecentDiastolic = bpList.getFirst().getDiastolic().getValue();
+            mostRecentDate = bpList.getFirst().getReadingDate();
 
             if (bpList.size() > 1) {
                 secondMostRecentSystolic = bpList.get(1).getSystolic().getValue();

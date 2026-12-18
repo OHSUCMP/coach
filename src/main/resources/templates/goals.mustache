@@ -57,6 +57,185 @@
         {{/hasOtherGoals}}
     {{/isEnhancedView}}
 
+    {{#showPrevent}}
+    <div class="mt-3">
+        <h4 class="p-2 bgd-secondary">
+            <i class="fas fa-heartbeat color-primary"></i> PREVENT Risk Calculator
+        </h4>
+    </div>
+    <div id="preventContent" class="content-panel mb-4"
+         data-default-outcome="{{defaultPreventOutcome}}"
+         data-default-horizon="{{defaultPreventRiskHorizon}}"
+         data-default-sex="{{#defaultPreventRiskFactors.sex}}{{.}}{{/defaultPreventRiskFactors.sex}}"
+         data-default-risk="{{#defaultPreventRisk}}{{.}}{{/defaultPreventRisk}}">
+
+        <p class="prevent-intro">
+            Estimate your risk of developing cardiovascular disease using the American Heart Association's PREVENT equations.
+            Values have been filled in from your health record. You may adjust them to see how changes could affect your risk.
+        </p>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form id="preventForm" novalidate>
+                    <fieldset class="prevent-section">
+                        <legend>Calculation</legend>
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label for="preventOutcome" class="form-label">Outcome</label>
+                                <select id="preventOutcome" class="form-select">
+                                    <option value="ASCVD">ASCVD (heart attack or stroke)</option>
+                                    <option value="CVD">Total CVD (ASCVD or heart failure)</option>
+                                    <option value="HEART_FAILURE">Heart failure</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <span class="form-label d-block" id="preventHorizonLabel">Time horizon</span>
+                                <div class="btn-group w-100 prevent-toggle" role="group" aria-labelledby="preventHorizonLabel">
+                                    <input type="radio" class="btn-check" name="preventHorizon" id="preventHorizon10" value="TEN_YEAR" autocomplete="off">
+                                    <label class="btn" for="preventHorizon10">10-year</label>
+                                    <input type="radio" class="btn-check" name="preventHorizon" id="preventHorizon30" value="THIRTY_YEAR" autocomplete="off">
+                                    <label class="btn" for="preventHorizon30">30-year</label>
+                                </div>
+                                <div id="preventHorizonNote" class="form-text"></div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="prevent-section">
+                        <legend>About you</legend>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <span class="form-label d-block" id="preventSexLabel">Sex</span>
+                                <div id="preventSexGroup" class="btn-group w-100 prevent-toggle" role="group" aria-labelledby="preventSexLabel">
+                                    <input type="radio" class="btn-check" name="preventSex" id="preventSexFemale" value="FEMALE" autocomplete="off">
+                                    <label class="btn" for="preventSexFemale">Female</label>
+                                    <input type="radio" class="btn-check" name="preventSex" id="preventSexMale" value="MALE" autocomplete="off">
+                                    <label class="btn" for="preventSexMale">Male</label>
+                                </div>
+                                <div class="invalid-feedback">Please select a sex.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preventAge" class="form-label">Age</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventAge" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="30" max="79" value="{{defaultPreventRiskFactors.age}}">
+                                    <span class="input-group-text">years</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">30 &ndash; 79</div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="prevent-section">
+                        <legend>Measurements</legend>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="preventTotalCholesterol" class="form-label">Total cholesterol</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventTotalCholesterol" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="130" max="320" value="{{defaultPreventRiskFactors.totalCholesterol}}">
+                                    <span class="input-group-text">mg/dL</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">130 &ndash; 320</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preventHDL" class="form-label">HDL cholesterol</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventHDL" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="20" max="100" value="{{defaultPreventRiskFactors.HDL}}">
+                                    <span class="input-group-text">mg/dL</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">20 &ndash; 100</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preventSystolic" class="form-label">Systolic blood pressure</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventSystolic" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="90" max="200" value="{{defaultPreventRiskFactors.systolic}}">
+                                    <span class="input-group-text">mmHg</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">90 &ndash; 200</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preventBMI" class="form-label">Body mass index (BMI)</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventBMI" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="18.5" max="39.9" value="{{defaultPreventRiskFactors.BMI}}">
+                                    <span class="input-group-text">kg/m&sup2;</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">18.5 &ndash; 39.9</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="preventEGFR" class="form-label">Kidney function (eGFR)</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" id="preventEGFR" class="form-control prevent-number" inputmode="decimal" step="any"
+                                           min="15" max="140" value="{{defaultPreventRiskFactors.eGFR}}">
+                                    <span class="input-group-text">mL/min/1.73m&sup2;</span>
+                                    <div class="invalid-feedback"></div>
+                                </div>
+                                <div class="form-text">15 &ndash; 140</div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="prevent-section">
+                        <legend>Health history</legend>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="preventHasDiabetes" {{#defaultPreventRiskFactors.hasDiabetes}}checked{{/defaultPreventRiskFactors.hasDiabetes}}>
+                                    <label class="form-check-label" for="preventHasDiabetes">Diabetes</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="preventCurrentSmoker" {{#defaultPreventRiskFactors.currentSmoker}}checked{{/defaultPreventRiskFactors.currentSmoker}}>
+                                    <label class="form-check-label" for="preventCurrentSmoker">Current smoker</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="preventOnHypertensionMedications" {{#defaultPreventRiskFactors.onHypertensionMedications}}checked{{/defaultPreventRiskFactors.onHypertensionMedications}}>
+                                    <label class="form-check-label" for="preventOnHypertensionMedications">Taking blood pressure medication</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="preventOnCholesterolMedications" {{#defaultPreventRiskFactors.onCholesterolMedications}}checked{{/defaultPreventRiskFactors.onCholesterolMedications}}>
+                                    <label class="form-check-label" for="preventOnCholesterolMedications">Taking cholesterol-lowering medication</label>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button id="preventCalculate" type="submit" class="btn button-primary">
+                            <i class="fas fa-calculator me-1" aria-hidden="true"></i> Calculate
+                        </button>
+                        <button id="preventReset" type="button" class="btn button-secondary">
+                            <i class="fas fa-undo me-1" aria-hidden="true"></i> Reset to my health record
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                <div id="preventResult" class="prevent-result" aria-live="polite">
+                    <div class="prevent-result-title">Your estimated risk</div>
+                    <div id="preventRiskValue" class="prevent-risk-value">&mdash;</div>
+                    <div id="preventRiskLabel" class="prevent-risk-label"></div>
+                    <div id="preventResultNote" class="prevent-result-note"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/showPrevent}}
+
 </div>
 
 {{>layout/footer}}

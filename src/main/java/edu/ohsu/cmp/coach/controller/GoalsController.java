@@ -2,13 +2,19 @@ package edu.ohsu.cmp.coach.controller;
 
 import edu.ohsu.cmp.coach.entity.GoalHistory;
 import edu.ohsu.cmp.coach.entity.MyGoal;
-import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
 import edu.ohsu.cmp.coach.model.AchievementStatus;
 import edu.ohsu.cmp.coach.model.AuditSeverity;
 import edu.ohsu.cmp.coach.model.GoalHistoryModel;
 import edu.ohsu.cmp.coach.model.GoalModel;
+import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
+import edu.ohsu.cmp.coach.prevent.PreventOutcome;
+import edu.ohsu.cmp.coach.prevent.PreventRiskFactors;
+import edu.ohsu.cmp.coach.prevent.PreventSex;
+import edu.ohsu.cmp.coach.prevent.RiskHorizon;
 import edu.ohsu.cmp.coach.service.GoalService;
+import edu.ohsu.cmp.coach.service.PREVENTService;
 import edu.ohsu.cmp.coach.workspace.UserWorkspace;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +27,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -35,6 +40,9 @@ public class GoalsController extends BaseController {
     @Autowired
     private GoalService goalService;
 
+    @Autowired
+    private PREVENTService preventService;
+
     @GetMapping(value={"", "/"})
     public String view(HttpSession session, Model model) {
         String sessionId = session.getId();
@@ -46,12 +54,31 @@ public class GoalsController extends BaseController {
             model.addAttribute("patient", workspace.getPatient());
             model.addAttribute("bpGoal", goalService.getCurrentBPGoal(sessionId));
             model.addAttribute("hasOtherGoals", goalService.hasAnyLocalNonBPGoals(sessionId));
-            model.addAttribute("pageStyles", new String[] { "goals.css" });
-            model.addAttribute("pageScripts", new String[] { "goals.js?v=1" });
+            model.addAttribute("pageStyles", new String[] { "goals.css?v=1" });
+            model.addAttribute("pageScripts", new String[] { "goals.js?v=2" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js"
             });
+
+            PreventRiskFactors defaultPreventRiskFactors = preventService.getRiskFactors(sessionId);
+            if (defaultPreventRiskFactors.age() <= 79) {
+                PreventOutcome defaultPreventOutcome = PreventOutcome.ASCVD;
+                RiskHorizon defaultPreventRiskHorizon = RiskHorizon.TEN_YEAR;
+                Double defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
+                try {
+                    defaultPreventRisk = preventService.calculateRisk(defaultPreventOutcome, defaultPreventRiskHorizon, defaultPreventRiskFactors);
+                } catch (IllegalArgumentException iae) {
+                    logger.warn("unable to calculate default PREVENT risk for session {} - {}", sessionId, iae.getMessage());
+                }
+                model.addAttribute("showPrevent", true);
+                model.addAttribute("defaultPreventRiskFactors", defaultPreventRiskFactors);
+                model.addAttribute("defaultPreventOutcome", PreventOutcome.ASCVD);
+                model.addAttribute("defaultPreventRiskHorizon", RiskHorizon.TEN_YEAR);
+                model.addAttribute("defaultPreventRisk", defaultPreventRisk);
+            } else {
+                model.addAttribute("showPrevent", false);
+            }
 
             auditService.doAudit(sessionId, AuditSeverity.INFO, "visited goals page");
 
@@ -154,5 +181,36 @@ public class GoalsController extends BaseController {
                 ", historyId=" + gh.getId() + ", achievementStatus=" + achievementStatusStr);
 
         return ResponseEntity.ok(new GoalHistoryModel(gh));
+    }
+
+    @PostMapping("calculate-prevent-risk")
+    public ResponseEntity<?> calculatePREVENTRisk(HttpSession session,
+                                                  @RequestParam("outcome") String outcomeStr,
+                                                  @RequestParam("riskHorizon") String riskHorizonStr,
+                                                  @RequestParam("sex") String sexStr,
+                                                  @RequestParam("age") Double age,
+                                                  @RequestParam("totalCholesterol") Double totalCholesterol,
+                                                  @RequestParam("hdlCholesterol") Double hdlCholesterol,
+                                                  @RequestParam("systolic") Double systolic,
+                                                  @RequestParam("hasDiabetes") Boolean hasDiabetes,
+                                                  @RequestParam("currentSmoker") Boolean currentSmoker,
+                                                  @RequestParam("BMI") Double BMI,
+                                                  @RequestParam("eGFR") Double eGFR,
+                                                  @RequestParam("onHypertensionMedications") Boolean onHypertensionMedications,
+                                                  @RequestParam("onCholesterolMedications") Boolean onCholesterolMedications) {
+
+        try {
+            PreventOutcome outcome = PreventOutcome.valueOf(outcomeStr);
+            RiskHorizon horizon = RiskHorizon.valueOf(riskHorizonStr);
+            PreventSex sex = PreventSex.parse(sexStr);
+            PreventRiskFactors riskFactors = new PreventRiskFactors(sex, age, totalCholesterol, hdlCholesterol, systolic,
+                    hasDiabetes, currentSmoker, BMI, eGFR, onHypertensionMedications, onCholesterolMedications);
+
+            return ResponseEntity.ok(preventService.calculateRisk(outcome, horizon, riskFactors));
+
+        } catch (IllegalArgumentException iae) {
+            logger.warn("unable to calculate PREVENT risk for session {} - {}", session.getId(), iae.getMessage());
+            return ResponseEntity.badRequest().body(iae.getMessage());
+        }
     }
 }

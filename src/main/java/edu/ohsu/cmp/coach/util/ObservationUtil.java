@@ -83,15 +83,27 @@ public class ObservationUtil {
                 ObservationSource.UNKNOWN;
     }
 
+    public static boolean hasReadingDate(Observation observation) {
+        if (observation == null) return false;
+        // note : HAPI's hasEffectiveXXX() (and Period's hasStart() / hasEnd()) functions only check that an element
+        //        exists, not that it contains a value (e.g. it may only have a data-absent-reason extension)
+        return (observation.hasEffectiveDateTimeType() && observation.getEffectiveDateTimeType().hasValue()) ||
+                (observation.hasEffectiveInstantType() && observation.getEffectiveInstantType().hasValue()) ||
+                (observation.hasEffectivePeriod() && (observation.getEffectivePeriod().getEnd() != null || observation.getEffectivePeriod().getStart() != null));
+    }
+
     public static Date getReadingDate(Observation observation) throws DataException {
-        if (observation.getEffectiveDateTimeType() != null) {
+        if (observation.hasEffectiveDateTimeType() && observation.getEffectiveDateTimeType().hasValue()) {
             return observation.getEffectiveDateTimeType().getValue(); //.getTime();
 
-        } else if (observation.getEffectiveInstantType() != null) {
+        } else if (observation.hasEffectiveInstantType() && observation.getEffectiveInstantType().hasValue()) {
             return observation.getEffectiveInstantType().getValue(); //.getTime();
 
-        } else if (observation.getEffectivePeriod() != null) {
+        } else if (observation.hasEffectivePeriod() && observation.getEffectivePeriod().getEnd() != null) {
             return observation.getEffectivePeriod().getEnd(); //.getTime();
+
+        } else if (observation.hasEffectivePeriod() && observation.getEffectivePeriod().getStart() != null) {
+            return observation.getEffectivePeriod().getStart(); //.getTime();   // ongoing Period with no end
 
         } else {
             throw new DataException("missing timestamp");
@@ -116,7 +128,7 @@ public class ObservationUtil {
         for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
             if (entry.hasResource() && entry.getResource() instanceof Observation o) {
                 try {
-                    if (o.hasEffectiveDateTimeType()) {
+                    if (ObservationUtil.hasReadingDate(o)) {
                         Date readingDate = ObservationUtil.getReadingDate(o);
                         if (mostRecentReadingDate == null || readingDate.after(mostRecentReadingDate)) {
                             if (codingList == null || codingList.isEmpty() || FhirUtil.hasCoding(o.getCode(), codingList)) {

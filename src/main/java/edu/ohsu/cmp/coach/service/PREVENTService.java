@@ -2,7 +2,7 @@ package edu.ohsu.cmp.coach.service;
 
 import edu.ohsu.cmp.coach.entity.vsac.Concept;
 import edu.ohsu.cmp.coach.entity.vsac.ValueSet;
-import edu.ohsu.cmp.coach.exception.DataException;
+import edu.ohsu.cmp.coach.model.BloodPressureModel;
 import edu.ohsu.cmp.coach.model.BloodPressureSummaryModel;
 import edu.ohsu.cmp.coach.model.MedicationModel;
 import edu.ohsu.cmp.coach.model.PatientModel;
@@ -77,7 +77,7 @@ public class PREVENTService extends BaseService {
         logger.info("done refreshing PREVENT ValueSets.");
     }
 
-    public double getRisk(String sessionId, PreventOutcome outcome, RiskHorizon horizon) throws DataException {
+    public PreventRiskFactors getRiskFactors(String sessionId) {
         UserWorkspace workspace = userWorkspaceService.get(sessionId);
 
         PreventSex sex = getSex(workspace);
@@ -92,11 +92,8 @@ public class PREVENTService extends BaseService {
         boolean onHypertensionMedications = determineOnHypertensionMedication(sessionId);
         boolean onCholesterolMedications = determineOnCholesterolMedication(sessionId);
 
-        PreventRiskFactors riskFactors = new PreventRiskFactors(sex, age, totalCholesterol, HDL,
-                systolic, hasDiabetes, currentSmoker, BMI, eGFR,
+        return new PreventRiskFactors(sex, age, totalCholesterol, HDL, systolic, hasDiabetes, currentSmoker, BMI, eGFR,
                 onHypertensionMedications, onCholesterolMedications);
-
-        return calculateRisk(outcome, horizon, riskFactors);
     }
 
     public double calculateRisk(PreventOutcome outcome,
@@ -140,7 +137,7 @@ public class PREVENTService extends BaseService {
     private double getCholesterol(UserWorkspace workspace) {
         Bundle bundle = workspace.getOtherSupplementalResources();
         Observation o = ObservationUtil.getMostRecentObservation(bundle, fcm.getPreventCholesterolCoding());
-        return o != null && o.hasValueQuantity() ?
+        return o != null && o.hasValueQuantity() && o.getValueQuantity().hasValue() ?
                 o.getValueQuantity().getValue().doubleValue() :
                 0.0;
     }
@@ -148,14 +145,28 @@ public class PREVENTService extends BaseService {
     private double getHDL(UserWorkspace workspace) {
         Bundle bundle = workspace.getOtherSupplementalResources();
         Observation o = ObservationUtil.getMostRecentObservation(bundle, fcm.getPreventHDLCoding());
-        return o != null && o.hasValueQuantity() ?
+        return o != null && o.hasValueQuantity() && o.getValueQuantity().hasValue() ?
                 o.getValueQuantity().getValue().doubleValue() :
                 0.0;
     }
 
-    private double getSystolic(String sessionId) throws DataException {
-        BloodPressureSummaryModel summaryModel = new BloodPressureSummaryModel(bpService.getBloodPressureReadings(sessionId));
-        return summaryModel.getAvgSystolic().doubleValue();
+    private double getSystolic(String sessionId) {
+        try {
+            List<BloodPressureModel> list = bpService.getBloodPressureReadings(sessionId);
+            if (list != null && ! list.isEmpty()) {
+                BloodPressureSummaryModel summaryModel = new BloodPressureSummaryModel(list);
+                if (summaryModel.hasCalculatedAverage()) {
+                    return summaryModel.getAvgSystolic().doubleValue();
+                } else if (summaryModel.hasMostRecent()) {
+                    return summaryModel.getMostRecentSystolic().doubleValue();
+                } else {
+                    logger.warn("somehow, blood pressure models exist but no most recent or average found for session {}", sessionId);
+                }
+            }
+        } catch (Exception e) {
+            logger.error("caught {} getting blood pressure readings for session {} - {}", e.getClass().getSimpleName(), sessionId, e.getMessage(), e);
+        }
+        return 0.0;
     }
 
     private boolean determineHasDiabetes(UserWorkspace workspace) {
@@ -165,7 +176,7 @@ public class PREVENTService extends BaseService {
                 Condition c = (Condition) entry.getResource();
                 if (c.hasCode()) {
                     for (Coding coding : c.getCode().getCoding()) {
-                        if (CodeSystemUtil.matches(coding.getSystem(), "ICD10CM")) {
+                        if (CodeSystemUtil.matches(coding.getSystem(), "ICD10CM") && coding.hasCode()) {
                             if (diabetesICD10CMPattern.matcher(coding.getCode()).matches()) {
                                 return true;
                             }
@@ -180,7 +191,7 @@ public class PREVENTService extends BaseService {
     private boolean determineCurrentSmoker(UserWorkspace workspace) {
         Bundle bundle = workspace.getSmokingObservations();
         Observation o = ObservationUtil.getMostRecentObservation(bundle, fcm.getSmokingCodings());
-        if (o.hasValueCodeableConcept()) {
+        if (o != null && o.hasValueCodeableConcept()) {
             for (String oid : tobaccoUserValueSetOIDsList) {
                 ValueSet valueSet = valueSetService.getValueSet(oid);
                 if (valueSet != null) {
@@ -200,15 +211,15 @@ public class PREVENTService extends BaseService {
     private double getBMI(UserWorkspace workspace) {
         Bundle bundle = workspace.getOtherSupplementalResources();
         Observation o = ObservationUtil.getMostRecentObservation(bundle, fcm.getBmiCoding());
-        return o != null ?
+        return o != null && o.hasValueQuantity() && o.getValueQuantity().hasValue() ?
                 o.getValueQuantity().getValue().doubleValue() :
                 0.0;
     }
 
     private double getEGFR(UserWorkspace workspace) {
-        Bundle bundle = workspace.getSmokingObservations();
+        Bundle bundle = workspace.getOtherSupplementalResources();
         Observation o = ObservationUtil.getMostRecentObservation(bundle, fcm.getPreventEGFRCodings());
-        return o != null && o.hasValueQuantity() ?
+        return o != null && o.hasValueQuantity() && o.getValueQuantity().hasValue() ?
                 o.getValueQuantity().getValue().doubleValue() :
                 0.0;
     }

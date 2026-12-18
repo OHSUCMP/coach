@@ -20,3 +20,117 @@ div.bpGoal input.error {
     border: 1px solid red;
     color: black;
 }
+
+/* PREVENT risk calculator */
+
+#preventContent .prevent-intro {
+    color: var(--coach-muted);
+}
+
+#preventContent .prevent-section {
+    margin-bottom: 1.25rem;
+}
+
+#preventContent .prevent-section legend {
+    float: none;
+    width: 100%;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--coach-border);
+    color: var(--coach-violet-800);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#preventContent .form-label {
+    font-weight: 600;
+    color: var(--coach-text);
+}
+
+#preventContent .input-group-text {
+    min-width: 4.5rem;
+    justify-content: center;
+    background-color: var(--coach-lavender-50);
+    color: var(--coach-muted);
+    font-size: 0.875rem;
+}
+
+#preventContent .form-select:focus {
+    border-color: var(--coach-lavender-300);
+    box-shadow: 0 0 0 0.25rem rgba(94, 72, 163, 0.2);
+}
+
+#preventContent .prevent-toggle .btn {
+    --bs-btn-color: var(--coach-violet-700);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: var(--coach-lavender-300);
+    --bs-btn-hover-color: var(--coach-violet-800);
+    --bs-btn-hover-bg: var(--coach-lavender-100);
+    --bs-btn-hover-border-color: var(--coach-lavender-300);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--coach-violet-600);
+    --bs-btn-active-border-color: var(--coach-violet-600);
+    --bs-btn-focus-shadow-rgb: 94, 72, 163;
+    font-weight: 600;
+}
+
+#preventContent .prevent-toggle.is-invalid .btn {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+#preventContent .form-switch .form-check-input {
+    cursor: pointer;
+}
+
+#preventContent .form-switch .form-check-label {
+    cursor: pointer;
+}
+
+#preventContent .prevent-result {
+    position: sticky;
+    top: 100px;     /* clear the fixed navbar */
+    padding: 1.75rem 1.25rem;
+    border: 1px solid var(--coach-lavender-200);
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, var(--coach-lavender-50) 0%, var(--coach-lavender-100) 100%);
+    text-align: center;
+}
+
+#preventContent .prevent-result-title {
+    color: var(--coach-violet-800);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#preventContent .prevent-risk-value {
+    margin: 0.5rem 0;
+    color: var(--coach-violet-700);
+    font-size: 3.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+#preventContent .prevent-risk-label {
+    color: var(--coach-text);
+    font-weight: 600;
+}
+
+#preventContent .prevent-result.stale .prevent-risk-value,
+#preventContent .prevent-result.stale .prevent-risk-label {
+    opacity: 0.45;
+}
+
+#preventContent .prevent-result-note {
+    margin-top: 0.75rem;
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+#preventContent .prevent-result-note.error {
+    color: #b02a37;
+}

@@ -223,4 +223,239 @@ $(document).ready(function() {
             populateOtherGoals();
         });
     }
+
+    if ($('#preventContent').length > 0) {
+        initPrevent();
+    }
+});
+
+// ---------------------------------------------------------------------------
+// PREVENT risk calculator
+
+const PREVENT_OUTCOME_LABELS = {
+    ASCVD: 'atherosclerotic cardiovascular disease (ASCVD)',
+    CVD: 'total cardiovascular disease (CVD)',
+    HEART_FAILURE: 'heart failure'
+};
+
+const PREVENT_HORIZON_LABELS = {
+    TEN_YEAR: '10-year',
+    THIRTY_YEAR: '30-year'
+};
+
+function initPrevent() {
+    // FHIR-derived values are rendered with full precision (e.g. an averaged systolic of 128.333...), and missing
+    // values are rendered as 0.0.  display missing values as blank and others rounded to one decimal place, but
+    // remember the full-precision value so it's used whenever the user hasn't changed the field
+    $('#preventForm .prevent-number').each(function() {
+        let full = Number($(this).attr('value'));
+        let display = (isNaN(full) || full === 0) ? '' : String(Math.round(full * 10) / 10);
+        $(this).data('full', full).data('display', display);
+    });
+
+    resetPrevent();
+}
+
+function resetPrevent() {
+    let container = $('#preventContent');
+
+    $('#preventOutcome').val($(container).attr('data-default-outcome'));
+    $('input[name="preventHorizon"][value="' + $(container).attr('data-default-horizon') + '"]').prop('checked', true);
+
+    let sex = $(container).attr('data-default-sex');
+    $('input[name="preventSex"]').prop('checked', false);
+    if (sex !== '') {
+        $('input[name="preventSex"][value="' + sex + '"]').prop('checked', true);
+    }
+
+    $('#preventForm .prevent-number').each(function() {
+        $(this).val($(this).data('display'));
+    });
+
+    $('#preventForm input[type="checkbox"]').each(function() {
+        $(this).prop('checked', this.defaultChecked);
+    });
+
+    applyPreventAgeRules();
+
+    let defaultRiskStr = $(container).attr('data-default-risk');
+    if (defaultRiskStr !== '') {
+        clearPreventValidation();
+        showPreventRisk(parseFloat(defaultRiskStr), $('#preventOutcome').val(), getPreventHorizon());
+
+    } else {
+        validatePrevent();
+        showPreventMessage('Some of your information could not be found in your health record or is outside the ' +
+            'range PREVENT supports. Please complete the highlighted fields and click Calculate.', false);
+    }
+}
+
+function getPreventHorizon() {
+    return $('input[name="preventHorizon"]:checked').val();
+}
+
+// returns the value to submit for a numeric field - the full-precision FHIR value if the user hasn't changed it
+function getPreventNumber(el) {
+    let valStr = $(el).val().trim();
+    if (valStr === '') return NaN;
+    return valStr === $(el).data('display') ? $(el).data('full') : Number(valStr);
+}
+
+// 30-59: 10- and 30-year horizons; 60-79: 10-year only; under 30 or over 79: PREVENT does not apply
+function applyPreventAgeRules() {
+    let age = getPreventNumber($('#preventAge'));
+    let thirtyYear = $('#preventHorizon30');
+    let note = $('#preventHorizonNote');
+    let outOfRange = ! isNaN(age) && (age < 30 || age > 79);
+
+    if ( ! isNaN(age) && age > 59 ) {
+        if ($(thirtyYear).is(':checked')) {
+            $('#preventHorizon10').prop('checked', true);
+        }
+        $(thirtyYear).prop('disabled', true);
+        $(note).text(age <= 79 ? '30-year risk is available for ages 30 – 59.' : '');
+
+    } else {
+        $(thirtyYear).prop('disabled', false);
+        $(note).text('');
+    }
+
+    $('#preventCalculate').prop('disabled', outOfRange);
+    $('#preventHorizon10').prop('disabled', outOfRange);
+    if (outOfRange) {
+        $(thirtyYear).prop('disabled', true);
+    }
+
+    return outOfRange;
+}
+
+function clearPreventValidation() {
+    $('#preventForm .is-invalid').removeClass('is-invalid');
+}
+
+// returns true if all inputs are valid, marking any invalid fields
+function validatePrevent() {
+    let valid = true;
+    clearPreventValidation();
+
+    if ($('input[name="preventSex"]:checked').length === 0) {
+        $('#preventSexGroup').addClass('is-invalid');
+        valid = false;
+    }
+
+    $('#preventForm .prevent-number').each(function() {
+        let val = getPreventNumber(this);
+        let min = Number($(this).attr('min'));
+        let max = Number($(this).attr('max'));
+        if (isNaN(val) || val < min || val > max) {
+            $(this).addClass('is-invalid');
+            $(this).siblings('.invalid-feedback').text(isNaN(val) ?
+                'Please enter a value.' :
+                'Please enter a value between ' + min + ' and ' + max + '.');
+            valid = false;
+        }
+    });
+
+    return valid;
+}
+
+function showPreventRisk(risk, outcome, horizon) {
+    $('#preventResult').removeClass('stale');
+    $('#preventRiskValue').text(risk.toFixed(1) + '%');
+    $('#preventRiskLabel').text(PREVENT_HORIZON_LABELS[horizon] + ' risk of ' + PREVENT_OUTCOME_LABELS[outcome]);
+    $('#preventResultNote').text('').removeClass('error');
+}
+
+function showPreventMessage(message, isError) {
+    $('#preventResult').removeClass('stale');
+    $('#preventRiskValue').html('&mdash;');
+    $('#preventRiskLabel').text('');
+    $('#preventResultNote').text(message).toggleClass('error', isError);
+}
+
+function markPreventStale() {
+    if ($('#preventRiskLabel').text() !== '') {     // a risk is currently displayed
+        $('#preventResult').addClass('stale');
+        $('#preventResultNote').text('Your inputs have changed. Click Calculate to update.').removeClass('error');
+    } else {
+        $('#preventResultNote').text('Click Calculate to see your estimated risk.').removeClass('error');
+    }
+}
+
+function calculatePrevent() {
+    if (applyPreventAgeRules()) {
+        validatePrevent();
+        showPreventMessage('PREVENT can only be used for ages 30 – 79.', true);
+        return;
+    }
+
+    if ( ! validatePrevent() ) {
+        showPreventMessage('Please correct the highlighted fields.', true);
+        return;
+    }
+
+    let outcome = $('#preventOutcome').val();
+    let horizon = getPreventHorizon();
+
+    let data = {
+        outcome: outcome,
+        riskHorizon: horizon,
+        sex: $('input[name="preventSex"]:checked').val(),
+        age: getPreventNumber($('#preventAge')),
+        totalCholesterol: getPreventNumber($('#preventTotalCholesterol')),
+        hdlCholesterol: getPreventNumber($('#preventHDL')),
+        systolic: getPreventNumber($('#preventSystolic')),
+        hasDiabetes: $('#preventHasDiabetes').is(':checked'),
+        currentSmoker: $('#preventCurrentSmoker').is(':checked'),
+        BMI: getPreventNumber($('#preventBMI')),
+        eGFR: getPreventNumber($('#preventEGFR')),
+        onHypertensionMedications: $('#preventOnHypertensionMedications').is(':checked'),
+        onCholesterolMedications: $('#preventOnCholesterolMedications').is(':checked')
+    };
+
+    let button = $('#preventCalculate');
+    $(button).prop('disabled', true);
+
+    $.ajax({
+        method: "POST",
+        url: "/goals/calculate-prevent-risk",
+        data: data,
+        dataType: "json"
+    }).done(function(risk) {
+        showPreventRisk(parseFloat(risk), outcome, horizon);
+    }).fail(function(jqXHR) {
+        showPreventMessage(jqXHR.status === 400 && jqXHR.responseText ?
+            jqXHR.responseText :
+            'Unable to calculate risk at this time. Please try again later.', true);
+    }).always(function() {
+        applyPreventAgeRules();     // re-enables the Calculate button unless age is out of range
+    });
+}
+
+// age rules are applied on 'change' (not 'input') so partially-typed ages (e.g. the "6" in "65") aren't acted upon
+$(document).on('change', '#preventAge', function() {
+    if (applyPreventAgeRules()) {
+        validatePrevent();
+        showPreventMessage('PREVENT can only be used for ages 30 – 79.', true);
+    }
+});
+
+$(document).on('input change', '#preventForm input, #preventForm select', function() {
+    if (this.id === 'preventAge' && $('#preventCalculate').prop('disabled')) {
+        return;     // age is currently out of range; the age 'change' handler above manages state until it's corrected
+    }
+    $(this).removeClass('is-invalid');
+    if (this.name === 'preventSex') {
+        $('#preventSexGroup').removeClass('is-invalid');
+    }
+    markPreventStale();
+});
+
+$(document).on('submit', '#preventForm', function(e) {
+    e.preventDefault();
+    calculatePrevent();
+});
+
+$(document).on('click', '#preventReset', function() {
+    resetPrevent();
 });

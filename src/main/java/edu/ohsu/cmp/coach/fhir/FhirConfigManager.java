@@ -39,7 +39,6 @@ public class FhirConfigManager {
     private static final Coding PROCEDURE_COUNSELING_CODING = new Coding("http://snomed.info/sct", "409063005", "Counseling (procedure)");
 
     private static final String CHOLESTEROL_LOOKBACK_PERIOD = "3y";
-    private static final List<String> DIABETES_ICD10_PREFIXES = Arrays.asList("E08", "E09", "E10", "E11", "E13");
     private static final String EGFR_LOOKBACK_PERIOD = "3y";
 
     @Autowired
