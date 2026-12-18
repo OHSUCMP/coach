@@ -9,6 +9,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -37,6 +38,9 @@ public class FhirConfigManager {
     private static final String DRINKING_LOOKBACK_PERIOD = "5y";
     private static final Coding PROCEDURE_COUNSELING_CODING = new Coding("http://snomed.info/sct", "409063005", "Counseling (procedure)");
 
+    private static final String CHOLESTEROL_LOOKBACK_PERIOD = "3y";
+    private static final List<String> DIABETES_ICD10_PREFIXES = Arrays.asList("E08", "E09", "E10", "E11", "E13");
+    private static final String EGFR_LOOKBACK_PERIOD = "3y";
 
     @Autowired
     private Environment env;
@@ -77,6 +81,12 @@ public class FhirConfigManager {
     private Boolean drinkingIncludeLookbackInQuery = null;
     private Boolean drinkingGetValueFromComponent = null;
     private Coding drinkingComponentCoding = null;
+
+    private Coding preventCholesterolCoding = null;
+    private Coding preventHDLCoding = null;
+    private List<String> preventDiabetesICD10Prefixes = null;
+    private List<Coding> preventEGFRCodings = null;
+
 
     public Coding getEncounterClassHomeCoding() {   // ambulatory class to attach to crafted home encounters
         if (encounterClassHomeCoding == null) {
@@ -397,6 +407,44 @@ public class FhirConfigManager {
         return PROCEDURE_COUNSELING_CODING;
     }
 
+    public Coding getPreventCholesterolCoding() {
+        if (preventCholesterolCoding == null) {
+            preventCholesterolCoding = buildCoding(env.getProperty("prevent.cholesterol-coding"));
+        }
+        return preventCholesterolCoding;
+    }
+
+    public Coding getPreventHDLCoding() {
+        if (preventHDLCoding == null) {
+            preventHDLCoding = buildCoding(env.getProperty("prevent.hdl-coding"));
+        }
+        return preventHDLCoding;
+    }
+
+    public String getCholesterolLookbackPeriod() {
+        return CHOLESTEROL_LOOKBACK_PERIOD;
+    }
+
+    public List<String> getPreventDiabetesICD10Prefixes() {
+        if (preventDiabetesICD10Prefixes == null) {
+            String s = env.getProperty("prevent.diabetes-icd10-prefixes");
+            preventDiabetesICD10Prefixes = StringUtils.isNotBlank(s) ?
+                    Arrays.asList(s.split("\\s*,\\s*")) :
+                    List.of();
+        }
+        return preventDiabetesICD10Prefixes;
+    }
+
+    public List<Coding> getPreventEGFRCodings() {
+        if (preventEGFRCodings == null) {
+            preventEGFRCodings = buildCodings(env.getProperty("prevent.egfr-codings"));
+        }
+        return preventEGFRCodings;
+    }
+
+    public String getEgfrLookbackPeriod() {
+        return EGFR_LOOKBACK_PERIOD;
+    }
 
 ///////////////////////////////////////////////////////////////////
 // private methods

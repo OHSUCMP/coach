@@ -75,57 +75,36 @@ public class CodeSystemUtil {
             new CodeSystemInfo("2.16.840.1.113883.6.86", "UMLS", "http://terminology.hl7.org/CodeSystem/umls")
     );
 
-    private static final class CodeSystemInfo {
-        private String oid;
-        private String name;
-        private String url;
-
-        public CodeSystemInfo(String oid, String name, String url) {
-            this.oid = oid;
-            this.name = name;
-            this.url = url;
-        }
-
-        public String getOid() {
-            return oid;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public String getUrl() {
-            return url;
-        }
+    private record CodeSystemInfo(String oid, String name, String url) {
     }
 
     private static final Map<String, List<CodeSystemInfo>> OID_MAP = new HashMap<>();
     static {
         for (CodeSystemInfo codeSystemInfo : CODE_SYSTEMS) {
-            if ( ! OID_MAP.containsKey(codeSystemInfo.getOid()) ) {
-                OID_MAP.put(codeSystemInfo.getOid(), new ArrayList<>());
+            if ( ! OID_MAP.containsKey(codeSystemInfo.oid()) ) {
+                OID_MAP.put(codeSystemInfo.oid(), new ArrayList<>());
             }
-            OID_MAP.get(codeSystemInfo.getOid()).add(codeSystemInfo);
+            OID_MAP.get(codeSystemInfo.oid()).add(codeSystemInfo);
         }
     }
 
     private static final Map<String, List<CodeSystemInfo>> NAME_MAP = new HashMap<>();
     static {
         for (CodeSystemInfo codeSystemInfo : CODE_SYSTEMS) {
-            if ( ! NAME_MAP.containsKey(codeSystemInfo.getName()) ) {
-                NAME_MAP.put(codeSystemInfo.getName(), new ArrayList<>());
+            if ( ! NAME_MAP.containsKey(codeSystemInfo.name()) ) {
+                NAME_MAP.put(codeSystemInfo.name(), new ArrayList<>());
             }
-            NAME_MAP.get(codeSystemInfo.getName()).add(codeSystemInfo);
+            NAME_MAP.get(codeSystemInfo.name()).add(codeSystemInfo);
         }
     }
 
     private static final Map<String, List<CodeSystemInfo>> URL_MAP = new HashMap<>();
     static {
         for (CodeSystemInfo codeSystemInfo : CODE_SYSTEMS) {
-            if ( ! URL_MAP.containsKey(codeSystemInfo.getUrl()) ) {
-                URL_MAP.put(codeSystemInfo.getUrl(), new ArrayList<>());
+            if ( ! URL_MAP.containsKey(codeSystemInfo.url()) ) {
+                URL_MAP.put(codeSystemInfo.url(), new ArrayList<>());
             }
-            URL_MAP.get(codeSystemInfo.getUrl()).add(codeSystemInfo);
+            URL_MAP.get(codeSystemInfo.url()).add(codeSystemInfo);
         }
     }
 
@@ -136,7 +115,7 @@ public class CodeSystemUtil {
         if (system1list == null || system2list == null) {
             return false;
 
-        } else if (system1list.size() == 1 && system2list.size() == 1 && system1list.get(0) == system2list.get(0)) {
+        } else if (system1list.size() == 1 && system2list.size() == 1 && system1list.getFirst() == system2list.getFirst()) {
             return true;
         }
 
@@ -159,7 +138,7 @@ public class CodeSystemUtil {
         if (system == null) return null;
         List<CodeSystemInfo> codeSystems = getCodeSystems(system);
         return codeSystems != null && ! codeSystems.isEmpty() ?
-                codeSystems.get(0).getOid() :
+                codeSystems.getFirst().oid() :
                 null;
     }
 
@@ -167,7 +146,7 @@ public class CodeSystemUtil {
         if (system == null) return null;
         List<CodeSystemInfo> codeSystems = getCodeSystems(system);
         return codeSystems != null && ! codeSystems.isEmpty() ?
-                codeSystems.get(0).getUrl() :
+                codeSystems.getFirst().url() :
                 null;
     }
 

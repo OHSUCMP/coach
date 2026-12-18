@@ -4,13 +4,16 @@ import edu.ohsu.cmp.coach.exception.DataException;
 import edu.ohsu.cmp.coach.fhir.EncounterMatcher;
 import edu.ohsu.cmp.coach.fhir.FhirConfigManager;
 import edu.ohsu.cmp.coach.model.ObservationSource;
-import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.Encounter;
-import org.hl7.fhir.r4.model.Observation;
+import org.hl7.fhir.r4.model.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 public class ObservationUtil {
+    private static final Logger logger = LoggerFactory.getLogger(ObservationUtil.class);
 
     public static ObservationSource getSourceByEncounter(Encounter encounter, FhirConfigManager fcm) {
         ObservationSource source = null;
@@ -93,5 +96,41 @@ public class ObservationUtil {
         } else {
             throw new DataException("missing timestamp");
         }
+    }
+
+    public static Observation getMostRecentObservation(Bundle bundle) {
+        return getMostRecentObservation(bundle, (List<Coding>) null);
+    }
+
+    public static Observation getMostRecentObservation(Bundle bundle, Coding coding) {
+        return getMostRecentObservation(bundle, Collections.singletonList(coding));
+    }
+
+    public static Observation getMostRecentObservation(Bundle bundle, List<Coding> codingList) {
+        if (bundle == null) return null;
+        if ( ! bundle.hasEntry() ) return null;
+
+        Observation mostRecentObservation = null;
+        Date mostRecentReadingDate = null;
+
+        for (Bundle.BundleEntryComponent entry : bundle.getEntry()) {
+            if (entry.hasResource() && entry.getResource() instanceof Observation o) {
+                try {
+                    if (o.hasEffectiveDateTimeType()) {
+                        Date readingDate = ObservationUtil.getReadingDate(o);
+                        if (mostRecentReadingDate == null || readingDate.after(mostRecentReadingDate)) {
+                            if (codingList == null || codingList.isEmpty() || FhirUtil.hasCoding(o.getCode(), codingList)) {
+                                mostRecentObservation = o;
+                                mostRecentReadingDate = readingDate;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    logger.error("caught {} processing observation {} - {}", e.getClass().getSimpleName(), o.getId(), e.getMessage(), e);
+                }
+            }
+        }
+
+        return mostRecentObservation;
     }
 }

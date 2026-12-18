@@ -33,7 +33,7 @@ public class MedicationService extends BaseService {
     @Autowired
     private MedicationFlagService medicationFlagService;
 
-    @Scheduled(cron = "${antihypertensive.medication.valueset.refresh-cron}") // 0 0 5 * * SUN
+    @Scheduled(cron = "${vsac.antihypertensive-medication-valueset.refresh-cron}") // 0 0 5 * * SUN
     public void refreshAntihypertensiveMedicationValueSets() {
         logger.info("refreshing anti-hypertensive medication ValueSets -");
 
@@ -187,7 +187,7 @@ public class MedicationService extends BaseService {
 //    }
 
     private List<String> getAntihypertensiveMedicationValueSetOIDsList() {
-        String csv = env.getProperty("antihypertensive.medication.valueset.oid.csv");
+        String csv = env.getProperty("vsac.antihypertensive-medication-valueset.oid.csv");
         return Arrays.asList(csv.split("\\s*,\\s*"));
     }
 }
