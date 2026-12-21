@@ -7,10 +7,7 @@ import edu.ohsu.cmp.coach.model.AuditSeverity;
 import edu.ohsu.cmp.coach.model.GoalHistoryModel;
 import edu.ohsu.cmp.coach.model.GoalModel;
 import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
-import edu.ohsu.cmp.coach.prevent.PreventOutcome;
-import edu.ohsu.cmp.coach.prevent.PreventRiskFactors;
-import edu.ohsu.cmp.coach.prevent.PreventSex;
-import edu.ohsu.cmp.coach.prevent.RiskHorizon;
+import edu.ohsu.cmp.coach.prevent.*;
 import edu.ohsu.cmp.coach.service.GoalService;
 import edu.ohsu.cmp.coach.service.PREVENTService;
 import edu.ohsu.cmp.coach.workspace.UserWorkspace;
@@ -54,8 +51,8 @@ public class GoalsController extends BaseController {
             model.addAttribute("patient", workspace.getPatient());
             model.addAttribute("bpGoal", goalService.getCurrentBPGoal(sessionId));
             model.addAttribute("hasOtherGoals", goalService.hasAnyLocalNonBPGoals(sessionId));
-            model.addAttribute("pageStyles", new String[] { "goals.css?v=1" });
-            model.addAttribute("pageScripts", new String[] { "goals.js?v=2" });
+            model.addAttribute("pageStyles", new String[] { "goals.css?v=4" });
+            model.addAttribute("pageScripts", new String[] { "goals.js?v=4" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js"
@@ -63,18 +60,14 @@ public class GoalsController extends BaseController {
 
             PreventRiskFactors defaultPreventRiskFactors = preventService.getRiskFactors(sessionId);
             if (defaultPreventRiskFactors.age() <= 79) {
-                PreventOutcome defaultPreventOutcome = PreventOutcome.ASCVD;
-                RiskHorizon defaultPreventRiskHorizon = RiskHorizon.TEN_YEAR;
-                Double defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
+                List<PreventRiskScore> defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
                 try {
-                    defaultPreventRisk = preventService.calculateRisk(defaultPreventOutcome, defaultPreventRiskHorizon, defaultPreventRiskFactors);
+                    defaultPreventRisk = preventService.calculateRisk(defaultPreventRiskFactors);
                 } catch (IllegalArgumentException iae) {
                     logger.warn("unable to calculate default PREVENT risk for session {} - {}", sessionId, iae.getMessage());
                 }
                 model.addAttribute("showPrevent", true);
                 model.addAttribute("defaultPreventRiskFactors", defaultPreventRiskFactors);
-                model.addAttribute("defaultPreventOutcome", PreventOutcome.ASCVD);
-                model.addAttribute("defaultPreventRiskHorizon", RiskHorizon.TEN_YEAR);
                 model.addAttribute("defaultPreventRisk", defaultPreventRisk);
             } else {
                 model.addAttribute("showPrevent", false);
@@ -185,8 +178,6 @@ public class GoalsController extends BaseController {
 
     @PostMapping("calculate-prevent-risk")
     public ResponseEntity<?> calculatePREVENTRisk(HttpSession session,
-                                                  @RequestParam("outcome") String outcomeStr,
-                                                  @RequestParam("riskHorizon") String riskHorizonStr,
                                                   @RequestParam("sex") String sexStr,
                                                   @RequestParam("age") Double age,
                                                   @RequestParam("totalCholesterol") Double totalCholesterol,
@@ -200,13 +191,11 @@ public class GoalsController extends BaseController {
                                                   @RequestParam("onCholesterolMedications") Boolean onCholesterolMedications) {
 
         try {
-            PreventOutcome outcome = PreventOutcome.valueOf(outcomeStr);
-            RiskHorizon horizon = RiskHorizon.valueOf(riskHorizonStr);
             PreventSex sex = PreventSex.parse(sexStr);
             PreventRiskFactors riskFactors = new PreventRiskFactors(sex, age, totalCholesterol, hdlCholesterol, systolic,
                     hasDiabetes, currentSmoker, BMI, eGFR, onHypertensionMedications, onCholesterolMedications);
 
-            return ResponseEntity.ok(preventService.calculateRisk(outcome, horizon, riskFactors));
+            return ResponseEntity.ok(preventService.calculateRisk(riskFactors));
 
         } catch (IllegalArgumentException iae) {
             logger.warn("unable to calculate PREVENT risk for session {} - {}", session.getId(), iae.getMessage());

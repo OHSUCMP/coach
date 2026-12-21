@@ -1,5 +1,8 @@
 #systolic, #diastolic {
-    width: 50px;
+    display: inline-block;
+    width: 4.5rem;
+    text-align: center;
+    font-weight: 600;
 }
 
 span.active {
@@ -13,7 +16,7 @@ span.completed {
 }
 
 #noOtherGoals {
-    margin-top: 2em;
+    color: var(--coach-muted);
 }
 
 div.bpGoal input.error {
@@ -21,27 +24,71 @@ div.bpGoal input.error {
     color: black;
 }
 
+/* BP Goal / Other Goals: join each heading to its content panel as a single card, with equal heights side by side */
+
+.goals-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.goals-section > h4.bgd-secondary {
+    margin-bottom: 0;
+    border: 1px solid var(--coach-border);
+    border-left: 0.35rem solid var(--coach-violet-600);
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.goals-section .content-panel {
+    padding: 1.25rem;
+    border-top: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+}
+
+.goals-section .goals-hint {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--coach-lavender-50);
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+.goals-section .goals-hint i {
+    color: var(--coach-violet-600);
+}
+
+.goals-section .form-label {
+    font-weight: 600;
+    color: var(--coach-text);
+}
+
+.goals-section .bp-goal-separator {
+    margin: 0 0.25rem;
+    color: var(--coach-muted);
+    font-size: 1.25rem;
+}
+
+.goals-section .bp-goal-unit {
+    margin-left: 0.35rem;
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+.goals-section .goal.card {
+    border: 1px solid var(--coach-lavender-200);
+    border-radius: 0.6rem;
+    overflow: hidden;
+}
+
+.goals-section .goal .card-header {
+    border-bottom: 1px solid var(--coach-lavender-200);
+    background-color: var(--coach-lavender-50);
+    color: var(--coach-violet-800);
+}
+
 /* PREVENT risk calculator */
 
 #preventContent .prevent-intro {
     color: var(--coach-muted);
-}
-
-#preventContent .prevent-section {
-    margin-bottom: 1.25rem;
-}
-
-#preventContent .prevent-section legend {
-    float: none;
-    width: 100%;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--coach-border);
-    color: var(--coach-violet-800);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
 }
 
 #preventContent .form-label {
@@ -80,18 +127,27 @@ div.bpGoal input.error {
     border-color: var(--bs-form-invalid-border-color);
 }
 
-#preventContent .form-switch .form-check-input {
-    cursor: pointer;
+#preventContent .prevent-item-desc {
+    margin-bottom: 0.5rem;
+    color: var(--coach-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+    font-weight: 300;
 }
 
-#preventContent .form-switch .form-check-label {
+#preventContent .prevent-yesno.form-switch {
+    padding-left: 3em;
+}
+
+#preventContent .prevent-yesno.form-switch .form-check-input {
+    width: 2.5em;
+    height: 1.35em;
+    margin-left: -3em;
     cursor: pointer;
 }
 
 #preventContent .prevent-result {
-    position: sticky;
-    top: 100px;     /* clear the fixed navbar */
-    padding: 1.75rem 1.25rem;
+    padding: 1.25rem 1rem;
     border: 1px solid var(--coach-lavender-200);
     border-radius: 0.75rem;
     background: linear-gradient(180deg, var(--coach-lavender-50) 0%, var(--coach-lavender-100) 100%);
@@ -106,22 +162,55 @@ div.bpGoal input.error {
     text-transform: uppercase;
 }
 
-#preventContent .prevent-risk-value {
-    margin: 0.5rem 0;
-    color: var(--coach-violet-700);
-    font-size: 3.25rem;
-    font-weight: 700;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
+#preventContent .prevent-risk-table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--coach-lavender-200);
+    margin: 0.75rem 0 0;
+    vertical-align: middle;
 }
 
-#preventContent .prevent-risk-label {
+#preventContent .prevent-risk-table thead th {
+    color: var(--coach-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+#preventContent .prevent-risk-table thead th:first-child,
+#preventContent .prevent-risk-table tbody th {
+    text-align: left;
+}
+
+#preventContent .prevent-risk-table tbody th {
     color: var(--coach-text);
     font-weight: 600;
 }
 
-#preventContent .prevent-result.stale .prevent-risk-value,
-#preventContent .prevent-result.stale .prevent-risk-label {
+#preventContent .prevent-outcome-desc {
+    display: block;
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+#preventContent .prevent-risk-table tbody td {
+    width: 30%;
+    color: var(--coach-violet-700);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#preventContent .prevent-risk-table tbody td.prevent-na {
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+    white-space: normal;
+}
+
+#preventContent .prevent-result.stale .prevent-risk-table tbody td {
     opacity: 0.45;
 }
 

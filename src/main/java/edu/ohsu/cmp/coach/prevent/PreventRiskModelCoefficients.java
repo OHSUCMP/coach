@@ -389,7 +389,7 @@ record PreventRiskModelCoefficients(
             -0.0182831 // ageBmiMaxFactor
     );
 
-    static PreventRiskModelCoefficients select(PreventOutcome outcome, RiskHorizon horizon, PreventSex sex) {
+    static PreventRiskModelCoefficients select(PreventOutcome outcome, PreventRiskHorizon horizon, PreventSex sex) {
         return switch (outcome) {
             case ASCVD -> switch (horizon) {
                 case TEN_YEAR -> sex == PreventSex.FEMALE ? FEMALE_10_YR_ASCVD : MALE_10_YR_ASCVD;

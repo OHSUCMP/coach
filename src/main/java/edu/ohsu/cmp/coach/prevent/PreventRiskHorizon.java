@@ -1,6 +1,6 @@
 package edu.ohsu.cmp.coach.prevent;
 
-public enum RiskHorizon {
+public enum PreventRiskHorizon {
     TEN_YEAR,
     THIRTY_YEAR
 }

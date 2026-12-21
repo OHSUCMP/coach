@@ -96,8 +96,25 @@ public class PREVENTService extends BaseService {
                 onHypertensionMedications, onCholesterolMedications);
     }
 
+    public List<PreventRiskScore> calculateRisk(PreventRiskFactors riskFactors) {
+        List<PreventRiskScore> list = new ArrayList<>();
+        for (PreventOutcome outcome : PreventOutcome.values()) {
+            for (PreventRiskHorizon horizon : PreventRiskHorizon.values()) {
+                if (PreventCalculator.isValid(horizon, riskFactors)) {
+                    try {
+                        double score = PreventCalculator.calculateRisk(outcome, horizon, riskFactors);
+                        list.add(new PreventRiskScore(outcome, horizon, score));
+                    } catch (Exception e) {
+                        logger.error("caught {} calculating PREVENT risk score - {}", e.getClass().getSimpleName(), e.getMessage(), e);
+                    }
+                }
+            }
+        }
+        return list;
+    }
+
     public double calculateRisk(PreventOutcome outcome,
-                                RiskHorizon horizon,
+                                PreventRiskHorizon horizon,
                                 PreventRiskFactors riskFactors) {
         return PreventCalculator.calculateRisk(outcome, horizon, riskFactors);
     }

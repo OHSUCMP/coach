@@ -4,11 +4,25 @@ import java.math.BigDecimal;
 
 /** Single-patient equations ported from PyPREVENT (license in PreventRiskModelCoefficients). */
 public final class PreventCalculator {
+    private static final int MINIMUM_AGE = 30;
+    private static final int MAXIMUM_AGE_TEN_YEAR = 79;
+    private static final int MAXIMUM_AGE_THIRTY_YEAR = 59;
+    private static final double MINIMUM_CHOLESTEROL = 130;
+    private static final double MAXIMUM_CHOLESTEROL = 320;
+    private static final double MINIMUM_HDL = 20;
+    private static final double MAXIMUM_HDL = 100;
+    private static final double MINIMUM_SYSTOLIC = 90;
+    private static final double MAXIMUM_SYSTOLIC = 200;
+    private static final double MINIMUM_BMI = 18.5;
+    private static final double MAXIMUM_BMI = 39.9;
+    private static final double MINIMUM_EGFR = 15;
+    private static final double MAXIMUM_EGFR = 140;
+
     private PreventCalculator() {
     }
 
     /** Returns the unrounded risk percentage for the selected outcome and horizon. */
-    public static double calculateRisk(PreventOutcome outcome, RiskHorizon horizon,
+    public static double calculateRisk(PreventOutcome outcome, PreventRiskHorizon horizon,
                                        PreventRiskFactors riskFactors) {
         validate(horizon, riskFactors);
         PreventSex sex = riskFactors.sex();
@@ -20,25 +34,42 @@ public final class PreventCalculator {
         return odds / (1.0 + odds) * 100.0;
     }
 
-    private static void validate(RiskHorizon horizon, PreventRiskFactors riskFactors) {
+    public static boolean isValid(PreventRiskHorizon horizon, PreventRiskFactors riskFactors) {
         int maximumAge = switch (horizon) {
-            case TEN_YEAR -> 79;
-            case THIRTY_YEAR -> 59;
+            case TEN_YEAR -> MAXIMUM_AGE_TEN_YEAR;
+            case THIRTY_YEAR -> MAXIMUM_AGE_THIRTY_YEAR;
         };
-        requireWithinRange(riskFactors.age(), 30, maximumAge, "Age");
-        requireWithinRange(riskFactors.totalCholesterol(), 130, 320, "Total cholesterol");
-        requireWithinRange(riskFactors.HDL(), 20, 100, "HDL cholesterol");
-        requireWithinRange(riskFactors.systolic(), 90, 200, "Systolic blood pressure");
-        requireWithinRange(riskFactors.BMI(), 18.5, 39.9, "BMI");
-        requireWithinRange(riskFactors.eGFR(), 15, 140, "eGFR");
+        return isWithinRange(riskFactors.age(), MINIMUM_AGE, maximumAge) &&
+                isWithinRange(riskFactors.totalCholesterol(), MINIMUM_CHOLESTEROL, MAXIMUM_CHOLESTEROL) &&
+                isWithinRange(riskFactors.HDL(), MINIMUM_HDL, MAXIMUM_HDL) &&
+                isWithinRange(riskFactors.systolic(), MINIMUM_SYSTOLIC, MAXIMUM_SYSTOLIC) &&
+                isWithinRange(riskFactors.BMI(), MINIMUM_BMI, MAXIMUM_BMI) &&
+                isWithinRange(riskFactors.eGFR(), MINIMUM_EGFR, MAXIMUM_EGFR);
+    }
+
+    private static void validate(PreventRiskHorizon horizon, PreventRiskFactors riskFactors) {
+        int maximumAge = switch (horizon) {
+            case TEN_YEAR -> MAXIMUM_AGE_TEN_YEAR;
+            case THIRTY_YEAR -> MAXIMUM_AGE_THIRTY_YEAR;
+        };
+        requireWithinRange(riskFactors.age(), MINIMUM_AGE, maximumAge, "Age");
+        requireWithinRange(riskFactors.totalCholesterol(), MINIMUM_CHOLESTEROL, MAXIMUM_CHOLESTEROL, "Total cholesterol");
+        requireWithinRange(riskFactors.HDL(), MINIMUM_HDL, MAXIMUM_HDL, "HDL cholesterol");
+        requireWithinRange(riskFactors.systolic(), MINIMUM_SYSTOLIC, MAXIMUM_SYSTOLIC, "Systolic blood pressure");
+        requireWithinRange(riskFactors.BMI(), MINIMUM_BMI, MAXIMUM_BMI, "BMI");
+        requireWithinRange(riskFactors.eGFR(), MINIMUM_EGFR, MAXIMUM_EGFR, "eGFR");
     }
 
     private static void requireWithinRange(double value, double minimum, double maximum, String label) {
-        if (!(minimum <= value && value <= maximum)) {
+        if ( ! isWithinRange(value, minimum, maximum) ) {
             throw new IllegalArgumentException(label + " must be between "
                     + BigDecimal.valueOf(minimum).stripTrailingZeros().toPlainString() + " and "
                     + BigDecimal.valueOf(maximum).stripTrailingZeros().toPlainString());
         }
+    }
+
+    private static boolean isWithinRange(double value, double minimum, double maximum) {
+        return minimum <= value && value <= maximum;
     }
 
     private static double calculateLogOdds(PreventRiskModelCoefficients coefficients,

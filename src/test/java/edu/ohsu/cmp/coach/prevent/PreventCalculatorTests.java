@@ -11,8 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static edu.ohsu.cmp.coach.prevent.PreventOutcome.ASCVD;
 import static edu.ohsu.cmp.coach.prevent.PreventSex.FEMALE;
 import static edu.ohsu.cmp.coach.prevent.PreventSex.MALE;
-import static edu.ohsu.cmp.coach.prevent.RiskHorizon.TEN_YEAR;
-import static edu.ohsu.cmp.coach.prevent.RiskHorizon.THIRTY_YEAR;
+import static edu.ohsu.cmp.coach.prevent.PreventRiskHorizon.TEN_YEAR;
+import static edu.ohsu.cmp.coach.prevent.PreventRiskHorizon.THIRTY_YEAR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,7 +35,7 @@ public class PreventCalculatorTests {
             "HEART_FAILURE, TEN_YEAR, 4.3114057073104215",
             "HEART_FAILURE, THIRTY_YEAR, 26.005234843826347"
     })
-    void matchesUpstreamBaseline(PreventOutcome outcome, RiskHorizon horizon, double expected) {
+    void matchesUpstreamBaseline(PreventOutcome outcome, PreventRiskHorizon horizon, double expected) {
         assertEquals(expected, PreventCalculator.calculateRisk(outcome, horizon, BASELINE_PATIENT),
                 EXACT_TOLERANCE);
     }
@@ -57,7 +57,7 @@ public class PreventCalculatorTests {
             "MALE, CVD, THIRTY_YEAR, 52.905845596476233",
             "MALE, HEART_FAILURE, THIRTY_YEAR, 46.719404251408051"
     })
-    void matchesRustAcrossAllModels(PreventSex sex, PreventOutcome outcome, RiskHorizon horizon, double expected) {
+    void matchesRustAcrossAllModels(PreventSex sex, PreventOutcome outcome, PreventRiskHorizon horizon, double expected) {
         PreventRiskFactors patient = new PreventRiskFactors(
                 sex, 48.75, 211.4, 42.6, 103.2, true, true, 34.7, 42.8, true, true);
         assertEquals(expected, PreventCalculator.calculateRisk(outcome, horizon, patient), EXACT_TOLERANCE);
@@ -73,7 +73,7 @@ public class PreventCalculatorTests {
             "HEART_FAILURE, TEN_YEAR, 2.7",
             "HEART_FAILURE, THIRTY_YEAR, 15.8"
     })
-    void matchesRoundedWebAppValues(PreventOutcome outcome, RiskHorizon horizon, double expected) {
+    void matchesRoundedWebAppValues(PreventOutcome outcome, PreventRiskHorizon horizon, double expected) {
         assertEquals(expected, PreventCalculator.calculateRisk(outcome, horizon, WEB_APP_PATIENT), 0.1);
     }
 
@@ -85,7 +85,7 @@ public class PreventCalculatorTests {
             "CVD, THIRTY_YEAR, 37.7",
             "HEART_FAILURE, THIRTY_YEAR, 23.5"
     })
-    void matchesRoundedUpstreamMaleBaselineValues(PreventOutcome outcome, RiskHorizon horizon, double expected) {
+    void matchesRoundedUpstreamMaleBaselineValues(PreventOutcome outcome, PreventRiskHorizon horizon, double expected) {
         PreventRiskFactors patient = new PreventRiskFactors(
                 MALE, 40, 200, 50, 120, true, true, 25, 70, true, true);
         assertEquals(expected, PreventCalculator.calculateRisk(outcome, horizon, patient), 0.1);
@@ -99,7 +99,7 @@ public class PreventCalculatorTests {
             "68, HEART_FAILURE, TEN_YEAR, 13.1",
             "58, CVD, THIRTY_YEAR, 40.2"
     })
-    void matchesRoundedUpstreamModifiedMaleValues(double age, PreventOutcome outcome, RiskHorizon horizon,
+    void matchesRoundedUpstreamModifiedMaleValues(double age, PreventOutcome outcome, PreventRiskHorizon horizon,
                                                   double expected) {
         PreventRiskFactors patient = new PreventRiskFactors(
                 MALE, age, 300, 85, 150, false, true, 35, 65, false, true);
@@ -113,7 +113,7 @@ public class PreventCalculatorTests {
                 FEMALE, 30, 130, 20, 90, false, false, 18.5, 15, false, false);
         PreventRiskFactors thirtyYearMaximums = new PreventRiskFactors(
                 FEMALE, 59, 320, 100, 200, false, false, 39.9, 140, false, false);
-        for (RiskHorizon horizon : RiskHorizon.values()) {
+        for (PreventRiskHorizon horizon : PreventRiskHorizon.values()) {
             assertValidPercentage(PreventCalculator.calculateRisk(outcome, horizon, minimums));
             assertValidPercentage(PreventCalculator.calculateRisk(outcome, horizon, thirtyYearMaximums));
         }
@@ -149,7 +149,7 @@ public class PreventCalculatorTests {
                                     double bmi, double egfr, String firstInvalidField) {
         PreventRiskFactors patient = new PreventRiskFactors(
                 FEMALE, age, totalCholesterol, hdl, systolic, true, true, bmi, egfr, true, true);
-        for (RiskHorizon horizon : RiskHorizon.values()) {
+        for (PreventRiskHorizon horizon : PreventRiskHorizon.values()) {
             for (PreventOutcome outcome : PreventOutcome.values()) {
                 IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                         () -> PreventCalculator.calculateRisk(outcome, horizon, patient));
@@ -176,7 +176,7 @@ public class PreventCalculatorTests {
     void rejectsNullSex() {
         PreventRiskFactors patient = new PreventRiskFactors(
                 null, 40, 200, 50, 120, true, true, 25, 70, true, true);
-        for (RiskHorizon horizon : RiskHorizon.values()) {
+        for (PreventRiskHorizon horizon : PreventRiskHorizon.values()) {
             for (PreventOutcome outcome : PreventOutcome.values()) {
                 IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                         () -> PreventCalculator.calculateRisk(outcome, horizon, patient));
