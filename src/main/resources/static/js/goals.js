@@ -248,6 +248,11 @@ function initPrevent() {
 function resetPrevent() {
     let container = $('#preventContent');
 
+    // cancel any pending or in-flight calculation so it can't overwrite the restored defaults
+    clearTimeout(preventTimer);
+    preventRequestSeq++;
+    preventLastKey = null;
+
     let sex = $(container).attr('data-default-sex');
     $('input[name="preventSex"]').prop('checked', false);
     if (sex !== '') {
@@ -261,8 +266,6 @@ function resetPrevent() {
     $('#preventForm .prevent-yesno input').each(function() {
         $(this).prop('checked', this.defaultChecked);
     });
-
-    applyPreventAgeRules();
 
     let defaultScores = $('#preventDefaultScores li').map(function() {
         return {
@@ -279,7 +282,7 @@ function resetPrevent() {
     } else {
         validatePrevent();
         showPreventMessage('Some of your information could not be found in your health record or is outside the ' +
-            'range PREVENT supports. Please complete the highlighted fields and click Calculate.', false);
+            'range PREVENT supports. Please complete the highlighted fields.', false);
     }
 }
 
@@ -290,12 +293,10 @@ function getPreventNumber(el) {
     return valStr === $(el).data('display') ? $(el).data('full') : Number(valStr);
 }
 
-// under 30 or over 79: PREVENT does not apply (30-year risk applies to ages 30-59 only; see showPreventScores)
+// returns true if age is under 30 or over 79: PREVENT does not apply (30-year risk applies to ages 30-59 only; see showPreventScores)
 function applyPreventAgeRules() {
     let age = getPreventNumber($('#preventAge'));
-    let outOfRange = ! isNaN(age) && (age < 30 || age > 79);
-    $('#preventCalculate').prop('disabled', outOfRange);
-    return outOfRange;
+    return ! isNaN(age) && (age < 30 || age > 79);
 }
 
 function clearPreventValidation() {
@@ -352,23 +353,28 @@ function showPreventMessage(message, isError) {
     $('#preventResultNote').text(message).toggleClass('error', isError);
 }
 
-function markPreventStale() {
-    if ($('#preventResult').hasClass('has-scores')) {     // scores are currently displayed
-        $('#preventResult').addClass('stale');
-        $('#preventResultNote').text('Your inputs have changed. Click Calculate to update.').removeClass('error');
-    } else {
-        $('#preventResultNote').text('Click Calculate to see your estimated risk.').removeClass('error');
-    }
-}
+// recalculation state: a pending (debounced) recalculation, a counter used to discard responses to superseded
+// requests, and the inputs last sent to the server (so unchanged inputs aren't recalculated)
+const PREVENT_INPUT_DELAY_MS = 500;
+let preventTimer = null;
+let preventRequestSeq = 0;
+let preventLastKey = null;
 
+// recalculates risk if all inputs are provided and valid; otherwise updates the results to reflect why it can't
 function calculatePrevent() {
+    clearTimeout(preventTimer);
+
     if (applyPreventAgeRules()) {
+        preventRequestSeq++;        // discard any in-flight response
+        preventLastKey = null;
         validatePrevent();
         showPreventMessage('PREVENT can only be used for ages 30 – 79.', true);
         return;
     }
 
     if ( ! validatePrevent() ) {
+        preventRequestSeq++;        // discard any in-flight response
+        preventLastKey = null;
         showPreventMessage('Please correct the highlighted fields.', true);
         return;
     }
@@ -387,8 +393,15 @@ function calculatePrevent() {
         onCholesterolMedications: $('#preventOnCholesterolMedications').is(':checked')
     };
 
-    let button = $('#preventCalculate');
-    $(button).prop('disabled', true);
+    let key = JSON.stringify(data);
+    if (key === preventLastKey) {
+        return;     // these inputs have already been calculated (or are being calculated)
+    }
+    preventLastKey = key;
+    let seq = ++preventRequestSeq;
+
+    $('#preventResult').addClass('stale');
+    $('#preventResultNote').text('').removeClass('error');
 
     $.ajax({
         method: "POST",
@@ -396,37 +409,34 @@ function calculatePrevent() {
         data: data,
         dataType: "json"
     }).done(function(scores) {
+        if (seq !== preventRequestSeq) return;      // superseded by a later change
         if (Array.isArray(scores) && scores.length > 0) {
             showPreventScores(scores, data.age);
         } else {
             showPreventMessage('Unable to calculate risk with the values provided. Please check your entries.', true);
         }
     }).fail(function(jqXHR) {
+        if (seq !== preventRequestSeq) return;      // superseded by a later change
+        preventLastKey = null;      // permit a retry with the same inputs
         showPreventMessage(jqXHR.status === 400 && jqXHR.responseText ?
             jqXHR.responseText :
             'Unable to calculate risk at this time. Please try again later.', true);
-    }).always(function() {
-        applyPreventAgeRules();     // re-enables the Calculate button unless age is out of range
     });
 }
 
-// age rules are applied on 'change' (not 'input') so partially-typed ages (e.g. the "6" in "65") aren't acted upon
-$(document).on('change', '#preventAge', function() {
-    if (applyPreventAgeRules()) {
-        validatePrevent();
-        showPreventMessage('PREVENT can only be used for ages 30 – 79.', true);
-    }
+// number fields: recalculate shortly after typing stops, so partially-typed values (e.g. the "6" in "65") aren't acted upon
+$(document).on('input', '#preventForm .prevent-number', function() {
+    $(this).removeClass('is-invalid');
+    clearTimeout(preventTimer);
+    preventTimer = setTimeout(calculatePrevent, PREVENT_INPUT_DELAY_MS);
 });
 
-$(document).on('input change', '#preventForm input', function() {
-    if (this.id === 'preventAge' && $('#preventCalculate').prop('disabled')) {
-        return;     // age is currently out of range; the age 'change' handler above manages state until it's corrected
-    }
-    $(this).removeClass('is-invalid');
+// sex, switches, and number fields when they lose focus (or Enter is pressed): recalculate immediately
+$(document).on('change', '#preventForm input', function() {
     if (this.name === 'preventSex') {
         $('#preventSexGroup').removeClass('is-invalid');
     }
-    markPreventStale();
+    calculatePrevent();
 });
 
 $(document).on('submit', '#preventForm', function(e) {
