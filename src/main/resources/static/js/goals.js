@@ -279,6 +279,10 @@ function resetPrevent() {
         clearPreventValidation();
         showPreventScores(defaultScores, getPreventNumber($('#preventAge')));
 
+    } else if (applyPreventAgeRules()) {
+        validatePrevent();
+        showPreventMessage('PREVENT can only be used for ages 30 – 79.', true);
+
     } else {
         validatePrevent();
         showPreventMessage('Some of your information could not be found in your health record or is outside the ' +

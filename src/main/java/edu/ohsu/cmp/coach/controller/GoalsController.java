@@ -51,27 +51,22 @@ public class GoalsController extends BaseController {
             model.addAttribute("patient", workspace.getPatient());
             model.addAttribute("bpGoal", goalService.getCurrentBPGoal(sessionId));
             model.addAttribute("hasOtherGoals", goalService.hasAnyLocalNonBPGoals(sessionId));
-            model.addAttribute("pageStyles", new String[] { "goals.css?v=4" });
-            model.addAttribute("pageScripts", new String[] { "goals.js?v=5" });
+            model.addAttribute("pageStyles", new String[] { "goals.css?v=6" });
+            model.addAttribute("pageScripts", new String[] { "goals.js?v=6" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js"
             });
 
             PreventRiskFactors defaultPreventRiskFactors = preventService.getRiskFactors(sessionId);
-            if (defaultPreventRiskFactors.age() <= 79) {
-                List<PreventRiskScore> defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
-                try {
-                    defaultPreventRisk = preventService.calculateRisk(defaultPreventRiskFactors);
-                } catch (IllegalArgumentException iae) {
-                    logger.warn("unable to calculate default PREVENT risk for session {} - {}", sessionId, iae.getMessage());
-                }
-                model.addAttribute("showPrevent", true);
-                model.addAttribute("defaultPreventRiskFactors", defaultPreventRiskFactors);
-                model.addAttribute("defaultPreventRisk", defaultPreventRisk);
-            } else {
-                model.addAttribute("showPrevent", false);
+            model.addAttribute("defaultPreventRiskFactors", defaultPreventRiskFactors);
+            List<PreventRiskScore> defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
+            try {
+                defaultPreventRisk = preventService.calculateRisk(defaultPreventRiskFactors);
+            } catch (IllegalArgumentException iae) {
+                logger.warn("unable to calculate default PREVENT risk for session {} - {}", sessionId, iae.getMessage());
             }
+            model.addAttribute("defaultPreventRisk", defaultPreventRisk);
 
             auditService.doAudit(sessionId, AuditSeverity.INFO, "visited goals page");
 

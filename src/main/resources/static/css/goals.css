@@ -223,3 +223,46 @@ div.bpGoal input.error {
 #preventContent .prevent-result-note.error {
     color: #b02a37;
 }
+
+#preventContent .prevent-notices {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--coach-border);
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+}
+
+#preventContent .prevent-notices h5 {
+    margin-bottom: 0.4rem;
+    color: var(--coach-violet-800);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#preventContent .prevent-notices h5:not(:first-child) {
+    margin-top: 1rem;
+}
+
+#preventContent .prevent-notices p {
+    margin-bottom: 0.5rem;
+}
+
+#preventContent .prevent-notices a {
+    color: var(--coach-violet-700);
+}
+
+#preventContent .prevent-notices a .fa-external-link-alt {
+    font-size: 0.75em;
+}
+
+/* reference entries linked from the in-text citations; keep them clear of the fixed navbar when jumped to */
+#preventContent .prevent-notices p[id] {
+    scroll-margin-top: 6rem;
+}
+
+#preventContent .prevent-notices p:target {
+    border-radius: 0.25rem;
+    background-color: var(--coach-lavender-100);
+}
