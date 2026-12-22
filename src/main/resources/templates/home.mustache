@@ -127,8 +127,56 @@
             </div>
             <div id="currentMedications" class="summaryCard summaryPanel"></div>
         </div>
-
     </div>
+
+    {{#hasPreventRisk}}
+    <div id="preventSection" class="mt-3">
+        <h4 class="p-2 bgd-secondary">
+            <i class="fas fa-heartbeat color-primary"></i> PREVENT&trade; Risk Scores
+        </h4>
+        <div class="content-panel">
+            <p class="preventNote">
+                <i class="fas fa-info-circle color-primary" aria-hidden="true"></i>
+                These are your estimated PREVENT&trade; cardiovascular risk scores, calculated from the information in your health record.
+                Visit the <a href="{{req.contextPath}}/goals">Goals</a> page to use the PREVENT&trade; calculator, where you can explore how
+                changing your values could affect your risk, and for attribution and version information.
+            </p>
+            <ul id="preventScores" hidden>
+                {{#preventRisk}}
+                <li data-outcome="{{outcome}}" data-horizon="{{riskHorizon}}" data-score="{{score}}"></li>
+                {{/preventRisk}}
+            </ul>
+            <div class="table-responsive">
+                <table id="preventRiskTable" class="table preventRiskTable mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Outcome</th>
+                            <th scope="col" data-horizon="TEN_YEAR">10-year risk</th>
+                            <th scope="col" data-horizon="THIRTY_YEAR">30-year risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-outcome="ASCVD">
+                            <th scope="row">ASCVD <span class="preventOutcomeDesc">heart attack or stroke</span></th>
+                            <td data-horizon="TEN_YEAR">&mdash;</td>
+                            <td data-horizon="THIRTY_YEAR">&mdash;</td>
+                        </tr>
+                        <tr data-outcome="CVD">
+                            <th scope="row">Total CVD <span class="preventOutcomeDesc">ASCVD or heart failure</span></th>
+                            <td data-horizon="TEN_YEAR">&mdash;</td>
+                            <td data-horizon="THIRTY_YEAR">&mdash;</td>
+                        </tr>
+                        <tr data-outcome="HEART_FAILURE">
+                            <th scope="row">Heart failure</th>
+                            <td data-horizon="TEN_YEAR">&mdash;</td>
+                            <td data-horizon="THIRTY_YEAR">&mdash;</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {{/hasPreventRisk}}
 
     {{#omronAuthRequestUrl}}
     <div id="omronSection" class="mt-3">
@@ -270,6 +318,7 @@
             $('#endOfStudyContainer').show();
         {{/showEndOfStudyMessage}}
 
+        populatePreventRisk();
         refreshChart();
         refreshMedications();
         refreshAdverseEvents();

@@ -10,11 +10,12 @@ import edu.ohsu.cmp.coach.model.omron.OmronStatusData;
 import edu.ohsu.cmp.coach.model.recommendation.Card;
 import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
 import edu.ohsu.cmp.coach.model.redcap.RedcapParticipantInfo;
+import edu.ohsu.cmp.coach.prevent.PreventRiskScore;
 import edu.ohsu.cmp.coach.service.*;
 import edu.ohsu.cmp.coach.session.ProvisionalSessionCacheData;
-import edu.ohsu.cmp.coach.service.SessionService;
 import edu.ohsu.cmp.coach.util.FhirUtil;
 import edu.ohsu.cmp.coach.workspace.UserWorkspace;
+import jakarta.servlet.http.HttpSession;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,8 +30,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.HttpServerErrorException;
 
-import jakarta.servlet.http.HttpSession;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
 @Controller
@@ -51,6 +54,9 @@ public class HomeController extends BaseController {
 
     @Autowired
     private GoalService goalService;
+
+    @Autowired
+    private PREVENTService preventService;
 
     @Autowired
     private MedicationService medicationService;
@@ -90,7 +96,7 @@ public class HomeController extends BaseController {
             setCommonViewComponents(sessionId, model);
             model.addAttribute("sessionEstablished", true);
             model.addAttribute("loessBandwidth", bandwidthOverride == null ? -1:bandwidthOverride);
-            model.addAttribute("pageStyles", new String[] { "home.css?v=15", "recommendations.css?v=4" });
+            model.addAttribute("pageStyles", new String[] { "home.css?v=16", "recommendations.css?v=4" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js",
@@ -102,7 +108,7 @@ public class HomeController extends BaseController {
             model.addAttribute("pageScripts", new String[] {
                     "science.js/science.v1.js",
                     "science.js/lib/d3/d3.js",
-                    "home.js?v=9",
+                    "home.js?v=10",
                     "recommendations.js?v=5",
                     "bpchart.js"
             });
@@ -123,6 +129,15 @@ public class HomeController extends BaseController {
             if (omronStatus.getStatus() == OmronStatus.READY && omronStatus.getLastUpdated() != null) {
                 model.addAttribute("omronLastUpdated", omronStatus.getLastUpdatedString());
             }
+
+            List<PreventRiskScore> preventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
+            try {
+                preventRisk = preventService.calculateRisk(preventService.getRiskFactors(sessionId));
+            } catch (IllegalArgumentException iae) {
+                logger.warn("unable to calculate PREVENT risk for session {} - {}", sessionId, iae.getMessage());
+            }
+            model.addAttribute("preventRisk", preventRisk);
+            model.addAttribute("hasPreventRisk", preventRisk != null && ! preventRisk.isEmpty());
 
             try {
                 List<CDSHook> list = recommendationService.getOrderedCDSHooks(sessionId);
