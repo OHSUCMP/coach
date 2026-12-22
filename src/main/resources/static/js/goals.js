@@ -267,13 +267,7 @@ function resetPrevent() {
         $(this).prop('checked', this.defaultChecked);
     });
 
-    let defaultScores = $('#preventDefaultScores li').map(function() {
-        return {
-            outcome: $(this).attr('data-outcome'),
-            riskHorizon: $(this).attr('data-horizon'),
-            score: parseFloat($(this).attr('data-score'))
-        };
-    }).get();
+    let defaultScores = getPreventDefaultScores();
 
     if (defaultScores.length > 0) {
         clearPreventValidation();
@@ -333,8 +327,26 @@ function validatePrevent() {
     return valid;
 }
 
-// scores is a list of { outcome, riskHorizon, score } objects; age is the age the scores were calculated for
+// returns the scores calculated from the health record at page load, as a list of { outcome, riskHorizon, score } objects
+function getPreventDefaultScores() {
+    return $('#preventDefaultScores li').map(function() {
+        return {
+            outcome: $(this).attr('data-outcome'),
+            riskHorizon: $(this).attr('data-horizon'),
+            score: parseFloat($(this).attr('data-score'))
+        };
+    }).get();
+}
+
+// returns a score as a whole number of tenths of a percent, exactly as displayed (e.g. 16.04 -> 160)
+function toPreventTenths(score) {
+    return Math.round(parseFloat(Number(score).toFixed(1)) * 10);
+}
+
+// scores is a list of { outcome, riskHorizon, score } objects; age is the age the scores were calculated for.
+// where a score differs from the score calculated from the health record, the change is shown beneath it
 function showPreventScores(scores, age) {
+    let defaultScores = getPreventDefaultScores();
     $('#preventResult').removeClass('stale').addClass('has-scores');
     $('#preventRiskTable tbody td').each(function() {
         let outcome = $(this).closest('tr').attr('data-outcome');
@@ -342,6 +354,18 @@ function showPreventScores(scores, age) {
         let match = scores.find(function(s) { return s.outcome === outcome && s.riskHorizon === horizon; });
         if (match) {
             $(this).text(Number(match.score).toFixed(1) + '%').removeClass('prevent-na');
+            let base = defaultScores.find(function(s) { return s.outcome === outcome && s.riskHorizon === horizon; });
+            let change = base ? toPreventTenths(match.score) - toPreventTenths(base.score) : 0;
+            if (change !== 0) {
+                let lower = change < 0;
+                $('<span class="prevent-change"></span>')
+                    .addClass(lower ? 'lower' : 'higher')
+                    .append($('<i aria-hidden="true"></i>').addClass(lower ? 'fas fa-arrow-down' : 'fas fa-arrow-up'))
+                    .append(document.createTextNode(' ' + (Math.abs(change) / 10).toFixed(1) + '%'))
+                    .append($('<span class="visually-hidden"></span>').text(lower ?
+                        ' lower than your health record' : ' higher than your health record'))
+                    .appendTo(this);
+            }
         } else if (horizon === 'THIRTY_YEAR' && age > 59) {
             $(this).text('Ages 30 – 59 only').addClass('prevent-na');
         } else {

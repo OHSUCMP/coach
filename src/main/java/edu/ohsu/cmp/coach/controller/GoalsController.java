@@ -51,8 +51,8 @@ public class GoalsController extends BaseController {
             model.addAttribute("patient", workspace.getPatient());
             model.addAttribute("bpGoal", goalService.getCurrentBPGoal(sessionId));
             model.addAttribute("hasOtherGoals", goalService.hasAnyLocalNonBPGoals(sessionId));
-            model.addAttribute("pageStyles", new String[] { "goals.css?v=6" });
-            model.addAttribute("pageScripts", new String[] { "goals.js?v=6" });
+            model.addAttribute("pageStyles", new String[] { "goals.css?v=7" });
+            model.addAttribute("pageScripts", new String[] { "goals.js?v=7" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js"

@@ -210,6 +210,25 @@ div.bpGoal input.error {
     white-space: normal;
 }
 
+/* change from the score calculated from the health record: lower risk is good (green), higher risk is bad (red) */
+#preventContent .prevent-change {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+#preventContent .prevent-change i {
+    font-size: 0.85em;
+}
+
+#preventContent .prevent-change.lower {
+    color: #198754;
+}
+
+#preventContent .prevent-change.higher {
+    color: #b02a37;
+}
+
 #preventContent .prevent-result.stale .prevent-risk-table tbody td {
     opacity: 0.45;
 }
