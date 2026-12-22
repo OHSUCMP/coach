@@ -18,7 +18,7 @@ import java.io.IOException;
 import java.util.*;
 
 @Service
-public class MedicationService extends AbstractService {
+public class MedicationService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private static final List<String> ANTIHYPERTENSIVE_RXCLASS_LIST = Arrays.asList("C02", "C03", "C07", "C08", "C09");
@@ -33,7 +33,7 @@ public class MedicationService extends AbstractService {
     @Autowired
     private MedicationFlagService medicationFlagService;
 
-    @Scheduled(cron = "${antihypertensive.medication.valueset.refresh-cron}") // 0 0 5 * * SUN
+    @Scheduled(cron = "${vsac.antihypertensive-medication-valueset.refresh-cron}") // 0 0 5 * * SUN
     public void refreshAntihypertensiveMedicationValueSets() {
         logger.info("refreshing anti-hypertensive medication ValueSets -");
 
@@ -187,7 +187,7 @@ public class MedicationService extends AbstractService {
 //    }
 
     private List<String> getAntihypertensiveMedicationValueSetOIDsList() {
-        String csv = env.getProperty("antihypertensive.medication.valueset.oid.csv");
+        String csv = env.getProperty("vsac.antihypertensive-medication-valueset.oid.csv");
         return Arrays.asList(csv.split("\\s*,\\s*"));
     }
 }

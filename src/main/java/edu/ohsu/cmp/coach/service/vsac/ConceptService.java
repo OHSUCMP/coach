@@ -2,14 +2,14 @@ package edu.ohsu.cmp.coach.service.vsac;
 
 import edu.ohsu.cmp.coach.entity.vsac.Concept;
 import edu.ohsu.cmp.coach.repository.vsac.ConceptRepository;
-import edu.ohsu.cmp.coach.service.AbstractService;
+import edu.ohsu.cmp.coach.service.BaseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
-public class ConceptService extends AbstractService {
+public class ConceptService extends BaseService {
     @Autowired
     private ConceptRepository repository;
 

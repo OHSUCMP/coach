@@ -5,15 +5,15 @@
     white-space: nowrap;
 }
 
-/* join the "High Blood Pressure Control" / "Omron" / "Recommendations" headings to their content panels as a single card */
-.bpControlSection > h4.bgd-secondary, #omronSection > h4.bgd-secondary, #recommendationsSection .bgd-secondary {
+/* join the "High Blood Pressure Control" / "PREVENT" / "Omron" / "Recommendations" headings to their content panels as a single card */
+.bpControlSection > h4.bgd-secondary, #preventSection > h4.bgd-secondary, #omronSection > h4.bgd-secondary, #recommendationsSection .bgd-secondary {
     margin-bottom: 0;
     border: 1px solid var(--coach-border);
     border-left: 0.35rem solid var(--coach-violet-600);
     border-radius: 0.75rem 0.75rem 0 0;
 }
 
-.bpControlSection > .content-panel, #omronSection > .content-panel, #recommendationsSection .content-panel {
+.bpControlSection > .content-panel, #preventSection > .content-panel, #omronSection > .content-panel, #recommendationsSection .content-panel {
     border-top: 0;
     border-radius: 0 0 0.75rem 0.75rem;
 }
@@ -138,6 +138,55 @@ div.chartKeyItem {
     .summaryCardGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* PREVENT section: note, then a table of the calculated risk scores (styled to match the Goals page calculator) */
+#preventSection .preventNote {
+    color: var(--coach-muted);
+}
+
+#preventSection .preventNote a {
+    color: var(--coach-violet-700);
+    font-weight: 600;
+}
+
+#preventSection .preventRiskTable {
+    --bs-table-border-color: var(--coach-lavender-200);
+    vertical-align: middle;
+}
+
+#preventSection .preventRiskTable thead th {
+    color: var(--coach-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+#preventSection .preventRiskTable thead th:first-child,
+#preventSection .preventRiskTable tbody th {
+    text-align: left;
+}
+
+#preventSection .preventRiskTable tbody th {
+    color: var(--coach-text);
+    font-weight: 600;
+}
+
+#preventSection .preventOutcomeDesc {
+    display: block;
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+#preventSection .preventRiskTable tbody td {
+    width: 30%;
+    color: var(--coach-violet-700);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* Omron heading: title on the left, authenticate / synchronize link right-aligned (via .summaryAction's margin-left: auto) */

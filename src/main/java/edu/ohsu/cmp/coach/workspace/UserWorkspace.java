@@ -24,6 +24,7 @@ import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
 import edu.ohsu.cmp.coach.service.*;
 import edu.ohsu.cmp.coach.util.FhirUtil;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Encounter;
 import org.hl7.fhir.r4.model.Reference;
 import org.quartz.*;
@@ -35,8 +36,8 @@ import org.springframework.scheduling.quartz.JobDetailFactoryBean;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Calendar;
 import java.util.*;
+import java.util.Calendar;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -901,20 +902,31 @@ public class UserWorkspace {
                 CompositeBundle compositeBundle = new CompositeBundle();
 
                 try {
-                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getBmiCoding()), fcm.getBmiLookbackPeriod(),null));
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getBmiCoding()), fcm.getBmiLookbackPeriod(), null));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("BMI Observations", e);
+                }
+
+                try {
                     compositeBundle.consume(svc.getCounselingProcedures(sessionId));
                 } catch (Exception e) {
-                    if (e instanceof ForbiddenOperationException) {
-                        logger.warn("attempt to retrieve Supplemental Resources was forbidden - will not include Supplemental Resources for this session");
-                        auditService.doAudit(sessionId, AuditSeverity.WARN, "cache population", "retrieving Supplemental Resources was forbidden");
-                    } else if (e instanceof InvalidRequestException) {
-                        logger.error("attempt to retrieve Supplemental Resources triggered an InvalidRequestException - will not include Supplemental Resources for this session");
-                        auditService.doAudit(sessionId, AuditSeverity.ERROR, "cache population", "invalid request retrieving Supplemental Resources");
-                    } else if (e instanceof RuntimeException) {
-                        throw (RuntimeException) e;
-                    } else {
-                        throw new RuntimeException(e);
-                    }
+                    handleSupplementalResourceException("Counseling Procedures", e);
+                }
+
+                // PREVENT stuff
+                try {
+                    List<Coding> cholesterolCodings = new ArrayList<>();
+                    cholesterolCodings.add(fcm.getPreventCholesterolCoding());
+                    cholesterolCodings.add(fcm.getPreventHDLCoding());
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(cholesterolCodings), fcm.getCholesterolLookbackPeriod(), null));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("Cholesterol Observations", e);
+                }
+
+                try {
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getPreventEGFRCodings()), fcm.getEgfrLookbackPeriod(), null));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("eGFR Observations", e);
                 }
 
                 logger.info("DONE building Supplemental Resources for session={} (size={}, took {}ms)",
@@ -923,6 +935,20 @@ public class UserWorkspace {
                 return compositeBundle.getBundle();
             }
         });
+    }
+
+    private void handleSupplementalResourceException(String desc, Exception e) {
+        if (e instanceof ForbiddenOperationException) {
+            logger.warn("attempt to retrieve {} was forbidden - will not include {} for this session", desc, desc);
+            auditService.doAudit(sessionId, AuditSeverity.WARN, "cache population", "retrieving " + desc + " was forbidden");
+        } else if (e instanceof InvalidRequestException) {
+            logger.error("attempt to retrieve {} triggered an InvalidRequestException - will not include {} for this session", desc, desc);
+            auditService.doAudit(sessionId, AuditSeverity.ERROR, "cache population", "invalid request retrieving " + desc);
+        } else if (e instanceof RuntimeException) {
+            throw (RuntimeException) e;
+        } else {
+            throw new RuntimeException(e);
+        }
     }
 
     private void refreshHypotensionAdverseEvents() {

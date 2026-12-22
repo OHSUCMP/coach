@@ -10,7 +10,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
-public class HomePulseReadingService extends AbstractService {
+public class HomePulseReadingService extends BaseService {
     @Autowired
     private HomePulseReadingRepository repository;
 

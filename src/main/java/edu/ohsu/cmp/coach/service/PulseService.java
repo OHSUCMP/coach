@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.util.*;
 
 @Service
-public class PulseService extends AbstractService {
+public class PulseService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Value("${fhir.pulse-writeback-strategy}")

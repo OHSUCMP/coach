@@ -3,7 +3,7 @@ package edu.ohsu.cmp.coach.service.vsac;
 import edu.ohsu.cmp.coach.entity.vsac.Concept;
 import edu.ohsu.cmp.coach.entity.vsac.ValueSet;
 import edu.ohsu.cmp.coach.repository.vsac.ValueSetRepository;
-import edu.ohsu.cmp.coach.service.AbstractService;
+import edu.ohsu.cmp.coach.service.BaseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +14,7 @@ import java.util.*;
 
 @Service
 @Transactional
-public class ValueSetService extends AbstractService {
+public class ValueSetService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     @Autowired

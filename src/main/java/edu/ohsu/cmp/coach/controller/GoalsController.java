@@ -2,13 +2,16 @@ package edu.ohsu.cmp.coach.controller;
 
 import edu.ohsu.cmp.coach.entity.GoalHistory;
 import edu.ohsu.cmp.coach.entity.MyGoal;
-import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
 import edu.ohsu.cmp.coach.model.AchievementStatus;
 import edu.ohsu.cmp.coach.model.AuditSeverity;
 import edu.ohsu.cmp.coach.model.GoalHistoryModel;
 import edu.ohsu.cmp.coach.model.GoalModel;
+import edu.ohsu.cmp.coach.model.redcap.RandomizationGroup;
+import edu.ohsu.cmp.coach.prevent.*;
 import edu.ohsu.cmp.coach.service.GoalService;
+import edu.ohsu.cmp.coach.service.PREVENTService;
 import edu.ohsu.cmp.coach.workspace.UserWorkspace;
+import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +24,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -35,6 +37,9 @@ public class GoalsController extends BaseController {
     @Autowired
     private GoalService goalService;
 
+    @Autowired
+    private PREVENTService preventService;
+
     @GetMapping(value={"", "/"})
     public String view(HttpSession session, Model model) {
         String sessionId = session.getId();
@@ -46,12 +51,22 @@ public class GoalsController extends BaseController {
             model.addAttribute("patient", workspace.getPatient());
             model.addAttribute("bpGoal", goalService.getCurrentBPGoal(sessionId));
             model.addAttribute("hasOtherGoals", goalService.hasAnyLocalNonBPGoals(sessionId));
-            model.addAttribute("pageStyles", new String[] { "goals.css" });
-            model.addAttribute("pageScripts", new String[] { "goals.js?v=1" });
+            model.addAttribute("pageStyles", new String[] { "goals.css?v=8" });
+            model.addAttribute("pageScripts", new String[] { "goals.js?v=8" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js"
             });
+
+            PreventRiskFactors defaultPreventRiskFactors = preventService.getRiskFactors(sessionId);
+            model.addAttribute("defaultPreventRiskFactors", defaultPreventRiskFactors);
+            List<PreventRiskScore> defaultPreventRisk = null;   // remains null if FHIR-derived risk factors are missing or out of range
+            try {
+                defaultPreventRisk = preventService.calculateRisk(defaultPreventRiskFactors);
+            } catch (IllegalArgumentException iae) {
+                logger.warn("unable to calculate default PREVENT risk for session {} - {}", sessionId, iae.getMessage());
+            }
+            model.addAttribute("defaultPreventRisk", defaultPreventRisk);
 
             auditService.doAudit(sessionId, AuditSeverity.INFO, "visited goals page");
 
@@ -154,5 +169,32 @@ public class GoalsController extends BaseController {
                 ", historyId=" + gh.getId() + ", achievementStatus=" + achievementStatusStr);
 
         return ResponseEntity.ok(new GoalHistoryModel(gh));
+    }
+
+    @PostMapping("calculate-prevent-risk")
+    public ResponseEntity<?> calculatePREVENTRisk(HttpSession session,
+                                                  @RequestParam("sex") String sexStr,
+                                                  @RequestParam("age") Double age,
+                                                  @RequestParam("totalCholesterol") Double totalCholesterol,
+                                                  @RequestParam("hdlCholesterol") Double hdlCholesterol,
+                                                  @RequestParam("systolic") Double systolic,
+                                                  @RequestParam("hasDiabetes") Boolean hasDiabetes,
+                                                  @RequestParam("currentSmoker") Boolean currentSmoker,
+                                                  @RequestParam("BMI") Double BMI,
+                                                  @RequestParam("eGFR") Double eGFR,
+                                                  @RequestParam("onHypertensionMedications") Boolean onHypertensionMedications,
+                                                  @RequestParam("onCholesterolMedications") Boolean onCholesterolMedications) {
+
+        try {
+            PreventSex sex = PreventSex.parse(sexStr);
+            PreventRiskFactors riskFactors = new PreventRiskFactors(sex, age, totalCholesterol, hdlCholesterol, systolic,
+                    hasDiabetes, currentSmoker, BMI, eGFR, onHypertensionMedications, onCholesterolMedications);
+
+            return ResponseEntity.ok(preventService.calculateRisk(riskFactors));
+
+        } catch (IllegalArgumentException iae) {
+            logger.warn("unable to calculate PREVENT risk for session {} - {}", session.getId(), iae.getMessage());
+            return ResponseEntity.badRequest().body(iae.getMessage());
+        }
     }
 }

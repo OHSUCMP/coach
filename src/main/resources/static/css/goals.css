@@ -1,5 +1,8 @@
 #systolic, #diastolic {
-    width: 50px;
+    display: inline-block;
+    width: 4.5rem;
+    text-align: center;
+    font-weight: 600;
 }
 
 span.active {
@@ -13,10 +16,273 @@ span.completed {
 }
 
 #noOtherGoals {
-    margin-top: 2em;
+    color: var(--coach-muted);
 }
 
 div.bpGoal input.error {
     border: 1px solid red;
     color: black;
+}
+
+/* BP Goal / Other Goals: join each heading to its content panel as a single card, with equal heights side by side */
+
+.goals-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.goals-section > h4.bgd-secondary {
+    margin-bottom: 0;
+    border: 1px solid var(--coach-border);
+    border-left: 0.35rem solid var(--coach-violet-600);
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.goals-section .content-panel {
+    padding: 1.25rem;
+    border-top: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+}
+
+.goals-section .goals-hint {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--coach-lavender-50);
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+.goals-section .goals-hint i {
+    color: var(--coach-violet-600);
+}
+
+.goals-section .form-label {
+    font-weight: 600;
+    color: var(--coach-text);
+}
+
+.goals-section .bp-goal-separator {
+    margin: 0 0.25rem;
+    color: var(--coach-muted);
+    font-size: 1.25rem;
+}
+
+.goals-section .bp-goal-unit {
+    margin-left: 0.35rem;
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+/* each Other Goal is an accordion (the nested Goal History accordion keeps the default styling) */
+.goals-section .goal {
+    --bs-accordion-border-color: var(--coach-lavender-200);
+    --bs-accordion-border-radius: 0.6rem;
+    --bs-accordion-inner-border-radius: calc(0.6rem - 1px);
+    --bs-accordion-btn-bg: var(--coach-lavender-50);
+    --bs-accordion-btn-color: var(--coach-violet-800);
+}
+
+.goals-section .goal > .accordion-item > .accordion-header .accordion-button {
+    font-weight: 700;
+}
+
+/* PREVENT risk calculator */
+
+#preventContent .prevent-intro {
+    color: var(--coach-muted);
+}
+
+#preventContent .form-label {
+    font-weight: 600;
+    color: var(--coach-text);
+}
+
+#preventContent .input-group-text {
+    min-width: 4.5rem;
+    justify-content: center;
+    background-color: var(--coach-lavender-50);
+    color: var(--coach-muted);
+    font-size: 0.875rem;
+}
+
+#preventContent .form-select:focus {
+    border-color: var(--coach-lavender-300);
+    box-shadow: 0 0 0 0.25rem rgba(94, 72, 163, 0.2);
+}
+
+#preventContent .prevent-toggle .btn {
+    --bs-btn-color: var(--coach-violet-700);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: var(--coach-lavender-300);
+    --bs-btn-hover-color: var(--coach-violet-800);
+    --bs-btn-hover-bg: var(--coach-lavender-100);
+    --bs-btn-hover-border-color: var(--coach-lavender-300);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--coach-violet-600);
+    --bs-btn-active-border-color: var(--coach-violet-600);
+    --bs-btn-focus-shadow-rgb: 94, 72, 163;
+    font-weight: 600;
+}
+
+#preventContent .prevent-toggle.is-invalid .btn {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+#preventContent .prevent-item-desc {
+    margin-bottom: 0.5rem;
+    color: var(--coach-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+    font-weight: 300;
+}
+
+#preventContent .prevent-yesno.form-switch {
+    padding-left: 3em;
+}
+
+#preventContent .prevent-yesno.form-switch .form-check-input {
+    width: 2.5em;
+    height: 1.35em;
+    margin-left: -3em;
+    cursor: pointer;
+}
+
+#preventContent .prevent-result {
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--coach-lavender-200);
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, var(--coach-lavender-50) 0%, var(--coach-lavender-100) 100%);
+    text-align: center;
+}
+
+#preventContent .prevent-result-title {
+    color: var(--coach-violet-800);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#preventContent .prevent-risk-table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--coach-lavender-200);
+    margin: 0.75rem 0 0;
+    vertical-align: middle;
+}
+
+#preventContent .prevent-risk-table thead th {
+    color: var(--coach-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+#preventContent .prevent-risk-table thead th:first-child,
+#preventContent .prevent-risk-table tbody th {
+    text-align: left;
+}
+
+#preventContent .prevent-risk-table tbody th {
+    color: var(--coach-text);
+    font-weight: 600;
+}
+
+#preventContent .prevent-outcome-desc {
+    display: block;
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+#preventContent .prevent-risk-table tbody td {
+    width: 30%;
+    color: var(--coach-violet-700);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#preventContent .prevent-risk-table tbody td.prevent-na {
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+    white-space: normal;
+}
+
+/* change from the score calculated from the health record: lower risk is good (green), higher risk is bad (red) */
+#preventContent .prevent-change {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+#preventContent .prevent-change i {
+    font-size: 0.85em;
+}
+
+#preventContent .prevent-change.lower {
+    color: #198754;
+}
+
+#preventContent .prevent-change.higher {
+    color: #b02a37;
+}
+
+#preventContent .prevent-result.stale .prevent-risk-table tbody td {
+    opacity: 0.45;
+}
+
+#preventContent .prevent-result-note {
+    margin-top: 0.75rem;
+    color: var(--coach-muted);
+    font-size: 0.9rem;
+}
+
+#preventContent .prevent-result-note.error {
+    color: #b02a37;
+}
+
+#preventContent .prevent-notices {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--coach-border);
+    color: var(--coach-muted);
+    font-size: 0.8rem;
+}
+
+#preventContent .prevent-notices h5 {
+    margin-bottom: 0.4rem;
+    color: var(--coach-violet-800);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#preventContent .prevent-notices h5:not(:first-child) {
+    margin-top: 1rem;
+}
+
+#preventContent .prevent-notices p {
+    margin-bottom: 0.5rem;
+}
+
+#preventContent .prevent-notices a {
+    color: var(--coach-violet-700);
+}
+
+#preventContent .prevent-notices a .fa-external-link-alt {
+    font-size: 0.75em;
+}
+
+/* reference entries linked from the in-text citations; keep them clear of the fixed navbar when jumped to */
+#preventContent .prevent-notices p[id] {
+    scroll-margin-top: 6rem;
+}
+
+#preventContent .prevent-notices p:target {
+    border-radius: 0.25rem;
+    background-color: var(--coach-lavender-100);
 }

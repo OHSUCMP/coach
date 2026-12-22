@@ -26,7 +26,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-public class SessionService extends AbstractService {
+public class SessionService extends BaseService {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     // fallbacks so a context can never land on HAPI's defaults (10s socket timeout, 20 connections)

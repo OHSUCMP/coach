@@ -11,7 +11,7 @@ import org.springframework.core.env.Environment;
 
 import java.util.List;
 
-public abstract class AbstractService implements Constants {
+public abstract class BaseService implements Constants {
     @Autowired
     protected UserWorkspaceService userWorkspaceService;
 

@@ -37,7 +37,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 @Service
-public class OmronService extends AbstractService {
+public class OmronService extends BaseService {
     private static final DateFormat OMRON_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());

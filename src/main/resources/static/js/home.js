@@ -68,6 +68,40 @@ function populateMedications() {
     }
 }
 
+// fills the PREVENT risk table from the server-rendered scores, removing any time-frame columns and outcome rows
+// for which no score was calculated (e.g. 30-year risk, which only applies to ages 30-59)
+function populatePreventRisk() {
+    let scores = $('#preventScores li').map(function() {
+        return {
+            outcome: $(this).attr('data-outcome'),
+            riskHorizon: $(this).attr('data-horizon'),
+            score: parseFloat($(this).attr('data-score'))
+        };
+    }).get();
+
+    $('#preventRiskTable thead th[data-horizon]').each(function() {
+        let horizon = $(this).attr('data-horizon');
+        if ( ! scores.some(function(s) { return s.riskHorizon === horizon; }) ) {
+            $('#preventRiskTable [data-horizon="' + horizon + '"]').remove();
+        }
+    });
+
+    $('#preventRiskTable tbody tr').each(function() {
+        let outcome = $(this).attr('data-outcome');
+        if ( ! scores.some(function(s) { return s.outcome === outcome; }) ) {
+            $(this).remove();
+            return;
+        }
+        $(this).find('td[data-horizon]').each(function() {
+            let horizon = $(this).attr('data-horizon');
+            let match = scores.find(function(s) { return s.outcome === outcome && s.riskHorizon === horizon; });
+            if (match) {
+                $(this).text(match.score.toFixed(1) + '%');
+            }
+        });
+    });
+}
+
 function getAdverseEvents(_callback) {
     $.ajax({
         method: "POST",
