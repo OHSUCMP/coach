@@ -73,16 +73,17 @@ div.bpGoal input.error {
     font-size: 0.9rem;
 }
 
-.goals-section .goal.card {
-    border: 1px solid var(--coach-lavender-200);
-    border-radius: 0.6rem;
-    overflow: hidden;
+/* each Other Goal is an accordion (the nested Goal History accordion keeps the default styling) */
+.goals-section .goal {
+    --bs-accordion-border-color: var(--coach-lavender-200);
+    --bs-accordion-border-radius: 0.6rem;
+    --bs-accordion-inner-border-radius: calc(0.6rem - 1px);
+    --bs-accordion-btn-bg: var(--coach-lavender-50);
+    --bs-accordion-btn-color: var(--coach-violet-800);
 }
 
-.goals-section .goal .card-header {
-    border-bottom: 1px solid var(--coach-lavender-200);
-    background-color: var(--coach-lavender-50);
-    color: var(--coach-violet-800);
+.goals-section .goal > .accordion-item > .accordion-header .accordion-button {
+    font-weight: 700;
 }
 
 /* PREVENT risk calculator */

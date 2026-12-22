@@ -14,18 +14,31 @@ function loadOtherGoals(_callback) {
 function populateOtherGoals() {
     let data = window.otherGoals;
 
+    // goals are collapsed by default, but keep any that are currently expanded (e.g. one whose status was just updated)
+    // expanded after the list is re-rendered
+    let expandedGoalIds = $('#otherGoalsContainer .goal').filter(function() {
+        return $(this).find('> .accordion-item > .accordion-collapse').hasClass('show');
+    }).map(function() {
+        return $(this).attr('data-extGoalId');
+    }).get();
+
     let html = '';
 
     if (Array.isArray(data) && data.length > 0) {
         data.forEach(function(g, index) {
             let inProgress = g.achievementStatus === 'IN_PROGRESS';
             let c = inProgress ? 'active' : 'completed';
+            let expanded = expandedGoalIds.includes(String(g.extGoalId));
 
-            // goal info and actions
+            // goal info and actions, in an accordion headed by the goal and its status
             html += "<div class='col-12'>";
-            html += "<div class='card h-100 goal' data-extGoalId='" + escapeHtml(g.extGoalId) + "'>";
-            html += "<div class='card-header fw-bold'>" + escapeHtml(g.referenceDisplay) + "</div>";
-            html += "<div class='card-body'>";
+            html += "<div class='accordion goal' data-extGoalId='" + escapeHtml(g.extGoalId) + "'><div class='accordion-item'>";
+            html += "<h2 class='accordion-header' id='goalHeading" + index + "'>";
+            html += "<button class='accordion-button" + (expanded ? "" : " collapsed") + "' type='button' data-bs-toggle='collapse' data-bs-target='#goalCollapse" + index + "' aria-expanded='" + expanded + "' aria-controls='goalCollapse" + index + "'>";
+            html += escapeHtml(g.referenceDisplay) + " (" + escapeHtml(g.achievementStatusLabel) + ")";
+            html += "</button></h2>";
+            html += "<div id='goalCollapse" + index + "' class='accordion-collapse collapse" + (expanded ? " show" : "") + "' aria-labelledby='goalHeading" + index + "'>";
+            html += "<div class='accordion-body'>";
             html += "<p class='mb-0'><strong>Your goal:</strong> " + escapeHtml(g.goalText) + "</p>";
             html += "<p class='mb-0'><strong>Target completion date:</strong> " + toDateString(g.targetDate) + "</p>";
             html += "<p class='mb-0'><strong>Current status:</strong> <span class='" + c + "'>" + g.achievementStatusLabel + "</span></p>";
@@ -38,8 +51,8 @@ function populateOtherGoals() {
             }
             html += "</div>";
             html += "<span class=\"note d-inline-block hidden mt-4\"></span>";
-            html += "<div class='accordion mt-4' id='goalHistory'><div class='accordion-item'>";
-            html += "<h2 class='accordion-header' id='flush-heading" + index + "'></h2>";
+            html += "<div class='accordion mt-4 goalHistory'><div class='accordion-item'>";
+            html += "<h2 class='accordion-header' id='flush-heading" + index + "'>";
             html += "<button class='accordion-button collapsed' type='button' data-bs-toggle='collapse' data-bs-target='#flush-collapse" + index + "' aria-expanded='false' aria-controls='flush-collapse" + index + "'>Goal History</button>";
             html += "</h2>";
             html += "<div id='flush-collapse" + index + "' class='accordion-collapse collapse' aria-labelledby='flush-heading" + index + "'>";
@@ -56,7 +69,8 @@ function populateOtherGoals() {
                 });
             }
             html += "</tbody></table>";
-            html += "</div></div></div></div></div></div></div>";
+            html += "</div></div></div></div>";       // goal history: body, collapse, item, accordion
+            html += "</div></div></div></div></div>";  // goal: body, collapse, item, accordion, column
         });
     }
 
