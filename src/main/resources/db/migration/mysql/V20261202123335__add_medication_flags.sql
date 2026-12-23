@@ -1,3 +1,4 @@
+drop table if exists medication_flag;
 create table medication_flag (
     id int not null auto_increment primary key,
     rxClass varchar(10) not null,
@@ -7,14 +8,15 @@ create table medication_flag (
     lastRefreshed datetime
 );
 
-insert into medication_flag (id, rxClass, label, backgroundColor, textColor) values
-    (1, 'C02', 'Antihypertensives', '#66FFCC', '#000000'),
-    (2, 'C03', 'Diuretics', '#66FFCC', '#000000'),
-    (3, 'C07', 'Beta Blockers', '#66FFCC', '#000000'),
-    (4, 'C08', 'Calcium Channel Blockers', '#66FFCC', '#000000'),
-    (5, 'C09', 'ARBs and ACE Inhibitors', '#66FFCC', '#000000'),
-    (6, 'C10', 'Lipid Modifying Agents', '#99CCFF', '#FFFFFF');
+insert into medication_flag (rxClass, label, backgroundColor, textColor) values
+    ('C02', 'Antihypertensives', '#66FFCC', '#000000'),
+    ('C03', 'Diuretics', '#66FFCC', '#000000'),
+    ('C07', 'Beta Blockers', '#66FFCC', '#000000'),
+    ('C08', 'Calcium Channel Blockers', '#66FFCC', '#000000'),
+    ('C09', 'ARBs and ACE Inhibitors', '#66FFCC', '#000000'),
+    ('C10', 'Lipid Modifying Agents', '#99CCFF', '#FFFFFF');
 
+drop table if exists rx_class_member;
 create table rx_class_member (
     id int not null auto_increment primary key,
     rxClass varchar(10) not null,
