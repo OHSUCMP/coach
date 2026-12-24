@@ -428,13 +428,13 @@ function populateSummaryDiv() {
         diastolic.html(mostRecentBP.diastolic.value);
         diastolic.addClass('crisis');
         if (twoCrisisBPs) {
-            bpNote.html('Warning: Your most recent BP is still very high. Take action below.');
+            bpNote.html('WARNING: Your most recent BP is still very high. Take action below.');
         } else if (crisisBP) {
-            bpNote.html('Warning: Your BP is very high. Take action below.');
+            bpNote.html('WARNING: Your BP is very high. Take action below.');
         } else if (twoLowCrisisBPs) {
-            bpNote.html('Warning: Your most recent BP is still very low. Take action below.');
+            bpNote.html('WARNING: Your most recent BP is still very low. Take action below.');
         } else if (lowCrisisBP) {
-            bpNote.html('Warning: Your BP is very low. Take action below.');
+            bpNote.html('WARNING: Your BP is very low. Take action below.');
         }
         bpNote.addClass('crisis');
         bpNote.show();
@@ -470,16 +470,20 @@ function populateSummaryDiv() {
             bpPlaceholder.append("<div class='mt-4'>Enter more blood pressures to see average</div>");
 
         } else {
+            bpNote.removeClass('crisis');
             if (aboveGoal) {
                 bpIcon.html("<img src='/images/stoplight-yellow.png' class='bp-icon' alt='Above Goal' /><span class='tiptext py-1'>Your average BP is above goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
-                bpNote.html('Your BP is above your goal!');
+                bpNote.removeClass('atOrBelowGoal');
+                bpNote.addClass('aboveGoal');
+                bpNote.html('ABOVE GOAL');
             } else {
                 bpIcon.html("<img src='/images/stoplight-green.png' class='bp-icon' alt='At or Below Goal' /><span class='tiptext py-1'>Your average BP is at goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
-                bpNote.html('You reached your goal!');
+                bpNote.removeClass('aboveGoal');
+                bpNote.addClass('atOrBelowGoal');
+                bpNote.html('AT OR BELOW GOAL');
             }
 
             bpIcon.show();
-            bpNote.removeClass('crisis');
             bpNote.show();
             bpPlaceholder.hide();
             bpContainer.show();

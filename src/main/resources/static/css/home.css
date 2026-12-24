@@ -389,10 +389,20 @@ div.chartKeyItem {
     font-weight: bold;
 }
 
+#bpNote.aboveGoal {
+    border-color: #cbcb00;
+    background-color:#f9f99f;
+}
+
+#bpNote.atOrBelowGoal {
+    border-color: #009933;
+    background-color:#a4dbb6;
+}
+
 #bpNote.crisis {
     border-color: #f1aeb5;
     background-color: #f8d7da;
-    color: #b02a37;
+    color: #e60000;
 }
 
 div.medication {
