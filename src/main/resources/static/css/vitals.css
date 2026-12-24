@@ -14,13 +14,11 @@
     background-color: #f8f6fd;
     border: 1px solid #e3dfee;
     border-radius: 0.75rem;
-    padding: 1em;
     color: #2a1f4a;
 }
 
 /* white panel beneath the Entry / Historical tabs */
 #tab-content {
-    padding: 0 1rem 1rem;
     border: 1px solid var(--bs-border-color);
     border-top: 0;
     border-radius: 0 0 0.75rem 0.75rem;
@@ -29,7 +27,6 @@
 
 /* "First Measurement" / "Second Measurement" sub-headings */
 .validationGroup > h4 {
-    margin: 0;
     color: black;
     font-size: large;
     font-weight: bold;

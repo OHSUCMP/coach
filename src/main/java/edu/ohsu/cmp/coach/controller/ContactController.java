@@ -83,7 +83,7 @@ public class ContactController extends BaseController {
                 model.addAttribute("instructions", instructions);
             }
 
-            model.addAttribute("pageStyles", new String[] { "contact.css?v=3" });
+            model.addAttribute("pageStyles", new String[] { "contact.css?v=4" });
 
             auditService.doAudit(sessionId, AuditSeverity.INFO, "visited contact page", "token=" + token);
 

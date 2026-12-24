@@ -6,14 +6,14 @@
 
 {{#showEndOfStudyMessage}}
     <div id="endOfStudyContainer" class="modal">
-        <div id="endOfStudyMessage" class="modalContent">
+        <div id="endOfStudyMessage" class="modalContent p-4">
             {{#endOfStudyMessage}}
                 <p>{{{endOfStudyMessage}}}</p>
             {{/endOfStudyMessage}}
             {{^endOfStudyMessage}}
                 <p>Thank you for participating in the COACH study.  Your participation in the study has now concluded.</p>
             {{/endOfStudyMessage}}
-            <div class="buttonContainer">
+            <div class="buttonContainer d-flex justify-content-end mt-4">
                 <button id="closeEndOfStudyMessageButton" class="btn btn-sm button-primary">Close</button>
             </div>
         </div>
@@ -38,7 +38,7 @@
     </div>
     {{/enrollmentBanner}}
 
-    <div class="patient-banner d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="patient-banner mt-2 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span class="fs-4"><i class="fas fa-user color-primary"></i>&nbsp;<strong>{{patient.name}}</strong> - {{patient.age}} years {{patient.gender}}</span>
         {{#showClearSupplementalData}}
         <button type="button" id="clearSupplementalData" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i> Clear Supplemental Data</button>
@@ -46,35 +46,36 @@
     </div>
 
     <div class="mt-3 bpControlSection">
-        <h4 class="p-2 bgd-secondary">
+        <h4 class="p-2 mb-0 bgd-secondary">
             <i class="fas fa-file-medical-alt color-primary"></i> High Blood Pressure Control
         </h4>
-        <div class="container content-panel">
+        <div class="container content-panel p-3">
             <div class="row">
                 <div id="bpIndicatorContainer" class="col-12 col-md-4 col-lg-3 align-self-center">
-                    <div class="bpSummary">
-                        <div class="bpSummaryTitle">Your blood pressure:</div>
+                    <div class="bpSummary p-3">
+                        <div class="bpSummaryTitle mb-3">Your blood pressure:</div>
                         <div id="bpPlaceholder">
                         </div>
-                        <div id="bpContainer" style="display:none">
+                        <div id="bpContainer" class="row-gap-3 column-gap-4" style="display:none">
                             <div id="bpIcon" class="tip">
                             </div>
                             <div class="bpReading">
-                                <span id="bpLabel"></span>
-                                <div class="bpFraction">
+                                <span id="bpLabel" class="mb-2"></span>
+                                <div class="bpFraction column-gap-2">
                                     <span id="systolic">X</span>
                                     <span class="bpUnit">systolic</span>
-                                    <span class="bpDivider"></span>
+                                    <span class="bpDivider my-1"></span>
                                     <span id="diastolic">Y</span>
                                     <span class="bpUnit">diastolic</span>
                                 </div>
                             </div>
-                            <span id="bpNote"></span>
+                            <div id="bpCategory" class="py-2 px-3"></div>
+                            <div id="bpNote" class="py-2 px-3"></div>
                         </div>
                     </div>
                 </div>
                 <div id="chartContainer" class="col-12 col-md-8 col-lg-9">
-                    <div class="container chartPanel">
+                    <div class="container chartPanel py-3 mt-3 mt-md-0">
                         <div class="row">
                             <div class="col">
                                 <div id="loadingChart">Loading Chart ...</div>
@@ -82,23 +83,23 @@
                         </div>
                         <div id="chartKeyContainer" class="row hidden">
                             <div class="col d-flex justify-content-center">
-                                <div class="chartKey">
-                                    <span class="chartKeyTitle">Key</span>
-                                    <div class="chartKeyItem"><i class="fas fa-square chartKeyBP" aria-hidden="true"></i> Home BP</div>
-                                    <div class="chartKeyItem"><i class="fas fa-circle chartKeyBP" aria-hidden="true"></i> Office BP</div>
-                                    <div class="chartKeyItem"><i class="fas fa-square chartKeySystolic" aria-hidden="true"></i> Systolic BP</div>
-                                    <div class="chartKeyItem"><i class="fas fa-square chartKeyDiastolic" aria-hidden="true"></i> Diastolic BP</div>
-                                    <div class="chartKeyItem"><i class="far fa-square chartKeyRecent" aria-hidden="true"></i> Data used in BP Avg</div>
+                                <div class="chartKey py-2 px-3">
+                                    <span class="chartKeyTitle mb-1">Key</span>
+                                    <div class="chartKeyItem d-inline-flex align-items-center gap-2 my-1 mx-2"><i class="fas fa-square chartKeyBP" aria-hidden="true"></i> Home BP</div>
+                                    <div class="chartKeyItem d-inline-flex align-items-center gap-2 my-1 mx-2"><i class="fas fa-circle chartKeyBP" aria-hidden="true"></i> Office BP</div>
+                                    <div class="chartKeyItem d-inline-flex align-items-center gap-2 my-1 mx-2"><i class="fas fa-square chartKeySystolic" aria-hidden="true"></i> Systolic BP</div>
+                                    <div class="chartKeyItem d-inline-flex align-items-center gap-2 my-1 mx-2"><i class="fas fa-square chartKeyDiastolic" aria-hidden="true"></i> Diastolic BP</div>
+                                    <div class="chartKeyItem d-inline-flex align-items-center gap-2 my-1 mx-2"><i class="far fa-square chartKeyRecent" aria-hidden="true"></i> Data used in BP Avg</div>
                                 </div>
                             </div>
                         </div>
                         <div class="row mt-1">
                             <div class="col offset-sm-3 offset-md-4" style="font-size:0.85em;">
-                                <div id="chartTimelineContainer" class="hidden">
+                                <div id="chartTimelineContainer" class="pt-3 hidden">
                                     <span>Timeline</span>
-                                    <button class="btn btn-secondary btn-sm" data-window="mr">Recent</button>
-                                    <button class="btn btn-secondary btn-sm" data-window="1y">1 year</button>
-                                    <button class="btn btn-secondary btn-sm selected" data-window="all">All</button>
+                                    <button class="btn btn-secondary btn-sm ms-2" data-window="mr">Recent</button>
+                                    <button class="btn btn-secondary btn-sm ms-2" data-window="1y">1 year</button>
+                                    <button class="btn btn-secondary btn-sm ms-2 selected" data-window="all">All</button>
                                 </div>
                             </div>
                         </div>
@@ -107,39 +108,45 @@
                                 <div id="noChartData" class="hidden">
                                     <div>No Data</div>
                                 </div>
-                                <canvas id="chart" class="hidden" width="100%"></canvas>
+                                <canvas id="chart" class="pb-4 hidden" width="100%"></canvas>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div id="adverseEvents" class="summaryCard summaryPanel" role="alert"></div>
-        <div class="summaryCardGrid">
-            <div id="currentBPGoal" class="summaryCard summaryPanel" data-systolic="{{bpGoal.systolicTarget}}" data-diastolic="{{bpGoal.diastolicTarget}}">
-                <div class="summaryHeader">
-                    <h4 class="summaryLabel"><i class="fas fa-bullseye" aria-hidden="true"></i> Your Current Blood Pressure Goal</h4>
-                    <a href="/goals" class="summaryAction"><i class="fas fa-pen" aria-hidden="true"></i> Update</a>
+        <div id="adverseEvents" class="summaryCard summaryPanel mt-3" role="alert"></div>
+        <div class="summaryCards mt-3">
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <div id="currentBPGoal" class="summaryCard summaryPanel h-100" data-systolic="{{bpGoal.systolicTarget}}" data-diastolic="{{bpGoal.diastolicTarget}}">
+                        <div class="summaryHeader d-flex flex-wrap align-items-center row-gap-1 column-gap-3 py-2 px-3">
+                            <h4 class="summaryLabel mb-0"><i class="fas fa-bullseye" aria-hidden="true"></i> Your Current Blood Pressure Goal</h4>
+                            <a href="/goals" class="summaryAction ms-auto"><i class="fas fa-pen" aria-hidden="true"></i> Update</a>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 py-2 px-3">
+                            <span class="summaryValue py-1 px-2">Below {{bpGoal.systolicTarget}}/{{bpGoal.diastolicTarget}}</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="summaryBody">
-                    <span class="summaryValue">Below {{bpGoal.systolicTarget}}/{{bpGoal.diastolicTarget}}</span>
+                <div class="col-12 col-lg-6">
+                    <div id="currentMedications" class="summaryCard summaryPanel h-100"></div>
                 </div>
             </div>
-            <div id="currentMedications" class="summaryCard summaryPanel"></div>
         </div>
     </div>
 
     {{#hasPreventRisk}}
     <div id="preventSection" class="mt-3">
-        <h4 class="p-2 bgd-secondary">
+        <h4 class="p-2 mb-0 bgd-secondary">
             <i class="fas fa-heartbeat color-primary"></i> PREVENT&trade; Risk Scores
         </h4>
-        <div class="content-panel">
+        <div class="content-panel p-3">
             <p class="preventNote">
                 <i class="fas fa-info-circle color-primary" aria-hidden="true"></i>
                 These are your estimated PREVENT&trade; cardiovascular risk scores, calculated from the information in your health record.
                 Visit the <a href="{{req.contextPath}}/goals">Goals</a> page to use the PREVENT&trade; calculator, where you can explore how
-                changing your values could affect your risk, and for attribution and version information.
+                changing your values could affect your risk.
             </p>
             <ul id="preventScores" hidden>
                 {{#preventRisk}}
@@ -180,14 +187,14 @@
 
     {{#omronAuthRequestUrl}}
     <div id="omronSection" class="mt-3">
-        <h4 class="p-2 bgd-secondary">
+        <h4 class="p-2 mb-0 bgd-secondary d-flex flex-wrap align-items-center row-gap-1 column-gap-3">
             <span><i class="fas fa-heartbeat color-primary"></i> Omron</span>
-            <button type="button" id="omronAuthLink" class="summaryAction" data-target="{{omronAuthRequestUrl}}"{{#omronSynchronizing}} disabled{{/omronSynchronizing}}>
+            <button type="button" id="omronAuthLink" class="summaryAction ms-auto p-0" data-target="{{omronAuthRequestUrl}}"{{#omronSynchronizing}} disabled{{/omronSynchronizing}}>
                 <i class="fas fa-sync-alt" aria-hidden="true"></i> Authenticate &amp; Synchronize
             </button>
         </h4>
-        <div class="content-panel">
-            <div class="omronSummary">
+        <div class="content-panel p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div id="omronStatus">
                     {{#omronSynchronizing}}
                     <i class="fas fa-sync-alt fa-spin color-primary" aria-hidden="true"></i> Omron data is synchronizing.  Continue to use COACH as normal, but don't log out until this process is completed.
@@ -208,12 +215,12 @@
     {{/omronAuthRequestUrl}}
 
     <div id="recommendationsSection" class="mt-3">
-        <h4 class="p-2 bgd-secondary">
+        <h4 class="p-2 mb-0 bgd-secondary">
             <i class="fas fa-clipboard-list color-primary"></i> Recommendations
         </h4>
-        <div class="content-panel pb-0">
-            <div id="prefetchModifiedInfo" class="alert alert-warning hidden" role="alert">
-                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        <div class="content-panel p-3 pb-0">
+            <div id="prefetchModifiedInfo" class="alert alert-warning gap-3 hidden" role="alert">
+                <i class="fas fa-exclamation-triangle mt-1" aria-hidden="true"></i>
                 <div>
                     <strong>Some patient data was adjusted.</strong>
                     The source patient data contained one or more characters that could not be sent to the
@@ -225,10 +232,10 @@
             <div id="recommendationsContainer">
                 {{#cdshooks}}
                     <div class="recommendation mb-3" data-id="{{id}}">
-                        <h5 class="p-2 bgd-secondary">
+                        <h5 class="p-2 mb-0 bgd-secondary">
                             {{title}}
                         </h5>
-                        <div class="cardsContainer content-panel">
+                        <div class="cardsContainer content-panel p-3">
                             Loading...
                         </div>
                     </div>

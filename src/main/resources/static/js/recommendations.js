@@ -48,7 +48,7 @@ function renderCards(cards) {
 
     let html = "";
     cards.forEach(function (card) {
-        html += "<div class='card'>";
+        html += "<div class='card my-2 p-2'>";
 
         if (card.prefetchModified) {
             $('#prefetchModifiedInfo.hidden').removeClass('hidden');
@@ -59,9 +59,9 @@ function renderCards(cards) {
 
         } else {
             html += "<div class='container'><div class='row'>";
-            html += "<div class='col-auto p-0 pl-1 pt-1' style='min-width:40px;'><img src='/images/" + escapeQuotes(card.indicator) + "-icon.png' class='icon' alt='" + escapeQuotes(card.indicator) + "' /></div>";
+            html += "<div class='col-auto p-0 pt-1' style='min-width:40px;'><img src='/images/" + escapeQuotes(card.indicator) + "-icon.png' class='icon me-3' alt='" + escapeQuotes(card.indicator) + "' /></div>";
             html += "<div class='col-10 col-lg-4 content p-1'>";
-            html += "<h5 class='summary'>" + card.summary + "</h5>";
+            html += "<h5 class='summary mb-0'>" + card.summary + "</h5>";
 
             if (card.rationale !== null) {
                 html += "<span class='rationale'>" + card.rationale + "</span>";
@@ -97,7 +97,7 @@ function buildCounselingHTML(suggestions) {
         suggestions.forEach(function(s) {
             if (s.type === 'counseling-link') {
                 html += "<div class='counseling' data-id='" + escapeQuotes(s.id) + "' data-reference-system='" + escapeQuotes(s.references.system) + "' data-reference-code='" + escapeQuotes(s.references.code) + "'>";
-                html += "<h5>" + s.label + "</h5>";
+                html += "<h5 class='mb-0'>" + s.label + "</h5>";
                 if (s.actions !== null) {
                     html += "<ul class='actions'>";
                     s.actions.forEach(function(action) {
@@ -119,8 +119,8 @@ function buildAdverseEvents(suggestions) {
     if (suggestions != null) {
         suggestions.forEach(function(s) {
             if (s.type === 'adverse-event') {
-                html += "<div class='adverseEvent' data-id='" + escapeQuotes(s.id) + "'>";
-                html += "<h5>" + s.label + "</h5>";
+                html += "<div class='adverseEvent p-1 mb-1' data-id='" + escapeQuotes(s.id) + "'>";
+                html += "<h5 class='mb-0'>" + s.label + "</h5>";
                 html += "<table><tr>";
                 html += "<td class='expand'>";
 
@@ -146,8 +146,8 @@ function buildAdverseEvents(suggestions) {
     }
 
     if (html !== "") {
-        html = "<div class='adverseEventsContainer'>" +
-            "<h5>Have you discussed any of these conditions with your care team?</h5>" +
+        html = "<div class='adverseEventsContainer p-1'>" +
+            "<h5 class='mb-0'>Have you discussed any of these conditions with your care team?</h5>" +
             html +
             "<span class=\"note d-inline-block hidden\"></span>" +
             "</div>";
@@ -168,13 +168,13 @@ function buildGoalsHTML(suggestions) {
                     "' data-reference-code='" + escapeQuotes(s.references.code) +
                     "' + data-reference-display='" + escapeQuotes(s.references.display) + "'>";
 
-                html += "<h5>" + s.label + "</h5>";
+                html += "<h5 class='mb-0'>" + s.label + "</h5>";
                 html += "<div class='row'>"
                 html += "<div class='col-lg-8 mb-2'>";
                 if (s.type === 'goal') {
                     if (s.actions === null || s.actions.length === 0) {
                         // freeform input
-                        html += "<input class='goal-input' type='text' placeholder='Describe your goal here' />";
+                        html += "<input class='goal-input mt-2' type='text' placeholder='Describe your goal here' />";
                     } else {
                         // predefined multiple-choice goal, these are radio buttons
                         let i = 0;
@@ -214,8 +214,8 @@ function buildGoalsHTML(suggestions) {
                         html += "</div>";
                     }
                     let y = randomChars(5);
-                    html += "<label class='goal-input' for='goalTargetDate" + y + "'>When do you want to achieve this goal?</label>";
-                    html += "<input id='goalTargetDate" + y + "' type='text' class='goal-input goalTargetDate' placeholder='--Select Date--' readOnly/>";
+                    html += "<label class='goal-input mt-2' for='goalTargetDate" + y + "'>When do you want to achieve this goal?</label>";
+                    html += "<input id='goalTargetDate" + y + "' type='text' class='goal-input mt-2 goalTargetDate' placeholder='--Select Date--' readOnly/>";
                 } else if (s.type === 'bp-goal') {
                     if (s.actions === null || s.actions.length === 0) {
                         // freeform input
@@ -254,7 +254,7 @@ function buildGoalsHTML(suggestions) {
 
             } else if (s.type === 'update-goal') {
                 html += "<div class='goal p-2' data-id='" + escapeQuotes(s.id) + "' data-reference-system='" + escapeQuotes(s.references.system) + "' data-reference-code='" + escapeQuotes(s.references.code) + "'>";
-                html += "<h5>" + s.label + "</h5>";
+                html += "<h5 class='mb-0'>" + s.label + "</h5>";
                 html += "<div class='row'>";
                 html += "<div class='col-lg-8 mb-2'>";
 
@@ -349,7 +349,7 @@ function buildLinksHTML(suggestions) {
         suggestions.forEach(function(s) {
             if (s.type === 'suggestion-link') {
                 html += "<div class='slink p-2'>";      // 'slink' to differentiate from 'link'
-                html += "<h5>" + s.label + "</h5>";
+                html += "<h5 class='mb-0'>" + s.label + "</h5>";
                 html += "<table><tbody>";
 
                 // Iterate through links
@@ -387,14 +387,14 @@ function buildClinicContactHTML(suggestions) {
                     html += "</table>";
 
                 } else {
-                    html += "<h5 class='p-1 ps-2'>Clinic Contact: " + s.actions[0].label + "</h5>";
+                    html += "<h5 class='p-1 ps-2 mb-0'>Clinic Contact: " + s.actions[0].label + "</h5>";
                     if (s.actions.length > 1) {
-                        html += "<h5 class='p-1 ps-2'>After Hours Line: " + s.actions[1].label + "</h5>";
+                        html += "<h5 class='p-1 ps-2 mb-0'>After Hours Line: " + s.actions[1].label + "</h5>";
                     }
                 }
 
-                html += "<h5 class='p-1 ps-2'>or</h5>";
-                html += "<h5 class='p-1 ps-2'>Call 911</h5>";
+                html += "<h5 class='p-1 ps-2 mb-0'>or</h5>";
+                html += "<h5 class='p-1 ps-2 mb-0'>Call 911</h5>";
             }
         });
     }

@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{>fragments/css}}
-    <link rel="stylesheet" type="text/css" href="{{req.contextPath}}/css/auxiliary.css?v=1">
+    <link rel="stylesheet" type="text/css" href="{{req.contextPath}}/css/auxiliary.css?v=2">
     <title>{{applicationName}} - End of Study</title>
 </head>
 <body class="aux-page">
-<main class="aux-shell container">
+<main class="aux-shell container d-flex align-items-center justify-content-center py-4">
     <section class="aux-card" aria-labelledby="page-title">
         <div class="row g-0">
-            <div class="col-md-4 aux-brand d-flex flex-row flex-md-column align-items-center justify-content-between justify-content-md-center">
+            <div class="col-md-4 aux-brand p-4 gap-4 d-flex flex-row flex-md-column align-items-center justify-content-between justify-content-md-center">
                 <img src="{{req.contextPath}}/images/coach-logo.png" alt="{{applicationName}}" class="aux-logo">
-                <div class="aux-brand-icon" aria-hidden="true"><span class="fas fa-flag-checkered"></span></div>
+                <div class="aux-brand-icon d-inline-flex flex-shrink-0 align-items-center justify-content-center" aria-hidden="true"><span class="fas fa-flag-checkered"></span></div>
             </div>
-            <div class="col-md-8 aux-content">
-                <p class="aux-eyebrow">Study Complete</p>
-                <h1 id="page-title" class="aux-title">End of Study</h1>
+            <div class="col-md-8 p-4 p-md-5">
+                <p class="aux-eyebrow mb-2">Study Complete</p>
+                <h1 id="page-title" class="aux-title mb-3">End of Study</h1>
                 {{#endOfStudyMessage}}
                     <p class="aux-message">{{{endOfStudyMessage}}}</p>
                 {{/endOfStudyMessage}}

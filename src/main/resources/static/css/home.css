@@ -7,7 +7,6 @@
 
 /* join the "High Blood Pressure Control" / "PREVENT" / "Omron" / "Recommendations" headings to their content panels as a single card */
 .bpControlSection > h4.bgd-secondary, #preventSection > h4.bgd-secondary, #omronSection > h4.bgd-secondary, #recommendationsSection .bgd-secondary {
-    margin-bottom: 0;
     border: 1px solid var(--coach-border);
     border-left: 0.35rem solid var(--coach-violet-600);
     border-radius: 0.75rem 0.75rem 0 0;
@@ -20,24 +19,14 @@
 
 /* frame the chart, its key and its timeline controls together */
 .chartPanel {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
     border: 1px solid var(--coach-border);
     border-radius: 0.75rem;
     background-color: var(--coach-lavender-50);
 }
 
-/* when the BP summary and chart stack on small screens, keep them from touching */
-@media (max-width: 767.98px) {
-    .chartPanel {
-        margin-top: 1rem;
-    }
-}
-
 .chartKey {
     display: inline-block;
     text-align: center;
-    padding: 0.45rem 0.75rem;
     border: 1px solid var(--coach-border);
     border-radius: 0.75rem;
     background-color: #ffffff;
@@ -47,7 +36,6 @@
 
 .chartKeyTitle {
     display: block;
-    margin-bottom: 0.2rem;
     color: var(--coach-violet-600);
     font-size: 0.8em;
     font-weight: 700;
@@ -56,10 +44,6 @@
 }
 
 div.chartKeyItem {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0.15rem 0.5rem;
     white-space: nowrap;
 }
 
@@ -79,11 +63,6 @@ div.chartKeyItem {
     color: #5B6B68;
 }
 
-#chartTimelineContainer {
-    display: block;
-    padding-top: 1em;
-}
-
 #chartTimelineContainer * {
     display: inline-block !important;
 }
@@ -92,7 +71,6 @@ div.chartKeyItem {
     background-color: #ccc;
     border: 1px solid #555;
     color: black;
-    margin-left: 0.5em;
 }
 
 #chartTimelineContainer .btn:not(.selected).hover {
@@ -120,24 +98,6 @@ div.chartKeyItem {
 
 #chart {
     position: relative;
-    padding-bottom: 1.5em;
-}
-
-#adverseEvents, .summaryCardGrid {
-    margin: 0.7em 0 0.7em 0;
-}
-
-/* BP goal and medications cards: stacked on narrow screens, side by side (half width each) on wide screens */
-.summaryCardGrid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.7em 1rem;
-}
-
-@media (min-width: 992px) {
-    .summaryCardGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 /* PREVENT section: note, then a table of the calculated risk scores (styled to match the Goals page calculator) */
@@ -189,23 +149,6 @@ div.chartKeyItem {
     white-space: nowrap;
 }
 
-/* Omron heading: title on the left, authenticate / synchronize link right-aligned (via .summaryAction's margin-left: auto) */
-#omronSection > h4.bgd-secondary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-}
-
-/* Omron section: status, then any errors from the last synchronization */
-.omronSummary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
-}
-
 #omronStatus {
     flex: 1 1 18rem;
     color: var(--coach-text);
@@ -222,7 +165,6 @@ div.chartKeyItem {
 
 /* rendered as a link (.summaryAction), but kept a <button> so it can be disabled while synchronizing */
 #omronAuthLink {
-    padding: 0;
     border: 0;
     background: none;
     color: var(--bs-link-color);
@@ -242,8 +184,6 @@ div.chartKeyItem {
 }
 
 .omronErrorDetails {
-    margin-top: 0.75rem;
-    padding: 0.5rem 0.75rem;
     border: 1px solid #f1aeb5;
     border-left: 0.35rem solid #b02a37;
     border-radius: 0.5rem;
@@ -262,8 +202,6 @@ div.chartKeyItem {
 }
 
 .omronErrorDetails ul {
-    margin: 0.5rem 0 0;
-    padding-left: 1.25rem;
     overflow-wrap: anywhere;    /* error messages may contain long unbroken JSON */
 }
 
@@ -274,11 +212,6 @@ div.chartKeyItem {
 
 /* BP goal / medications / adverse events summary cards */
 .summaryCard {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.5rem;
-    padding: 0.6rem 0.9rem;
     border: 1px solid var(--coach-border);
     border-left: 0.35rem solid var(--coach-violet-600);
     border-radius: 0.6rem;
@@ -292,8 +225,12 @@ div.chartKeyItem {
     display: none;
 }
 
+/* also hide an empty card's column, so that it doesn't leave a gutter behind when the columns are stacked */
+.summaryCards > .row > div:has(> .summaryCard:empty) {
+    display: none;
+}
+
 .summaryLabel {
-    margin-right: 0.25rem;
     color: var(--coach-violet-900);
     font-weight: 600;
 }
@@ -305,7 +242,6 @@ div.chartKeyItem {
 }
 
 .summaryCard .summaryValue {
-    padding: 0.15rem 0.65rem;
     border: 1px solid var(--coach-lavender-200);
     border-radius: 999px;
     background-color: var(--coach-lavender-100);
@@ -316,7 +252,6 @@ div.chartKeyItem {
 }
 
 .summaryAction {
-    margin-left: auto;
     font-size: 0.9em;
     font-weight: 600;
     text-decoration: none;
@@ -329,34 +264,18 @@ div.chartKeyItem {
 
 /* summary card with a tinted header bar above its values */
 .summaryPanel {
-    display: block;
-    padding: 0;
     overflow: hidden;
 }
 
 .summaryHeader {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding: 0.5rem 0.9rem;
     border-bottom: 1px solid var(--coach-border);
     background-color: var(--coach-lavender-100);
 }
 
 .summaryHeader .summaryLabel {
-    margin: 0;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.4;
-}
-
-.summaryBody {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.5rem;
-    padding: 0.6rem 0.9rem;
 }
 
 /* adverse events are shown as a warning (amber, matching Bootstrap's alert-warning palette) */
@@ -392,12 +311,10 @@ div.chartKeyItem {
 }
 
 #recommendationsContainer {
-    padding: 0;
     width: 100%;
 }
 
 .bpSummary {
-    padding: 1rem 0.75rem;
     border: 1px solid var(--coach-border);
     border-radius: 0.75rem;
     background-color: var(--coach-lavender-50);
@@ -405,7 +322,6 @@ div.chartKeyItem {
 }
 
 .bpSummaryTitle {
-    margin-bottom: 0.75rem;
     color: var(--coach-violet-800);
     font-size: 1.05rem;
     font-weight: 700;
@@ -423,7 +339,6 @@ div.chartKeyItem {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem 1.25rem;
 }
 
 .bpReading {
@@ -432,7 +347,6 @@ div.chartKeyItem {
 
 #bpLabel {
     display: block;
-    margin-bottom: 0.4rem;
     color: var(--coach-muted);
     font-size: small;
     font-weight: 600;
@@ -443,7 +357,6 @@ div.chartKeyItem {
     display: inline-grid;
     grid-template-columns: auto auto;
     align-items: baseline;
-    column-gap: 0.4rem;
 }
 
 #systolic, #diastolic {
@@ -462,14 +375,12 @@ div.chartKeyItem {
 .bpDivider {
     grid-column: 1 / -1;
     height: 2px;
-    margin: 0.3rem 0;
     border-radius: 1px;
     background-color: var(--coach-lavender-300);
 }
 
-#bpNote {
+#bpCategory, #bpNote {
     flex-basis: 100%;
-    padding: 0.5rem 0.75rem;
     border: 1px solid var(--coach-lavender-200);
     border-radius: 0.5rem;
     background-color: #ffffff;
@@ -478,23 +389,30 @@ div.chartKeyItem {
     font-weight: bold;
 }
 
+#bpCategory.normal, #bpNote.atOrBelowGoal {
+    border-color: #009933;
+    background-color:#a4dbb6;
+}
+
+#bpCategory.elevated, #bpNote.aboveGoal {
+    border-color: #cbcb00;
+    background-color:#f9f99f;
+}
+
+#bpCategory.stageOne {
+    border-color: #995200;
+    background-color: #e2ceb6;
+}
+
+#bpCategory.stageTwo {
+    border-color: #cc4400;
+    background-color: #eec1aa;
+}
+
 #bpNote.crisis {
     border-color: #f1aeb5;
     background-color: #f8d7da;
-    color: #b02a37;
-}
-
-#medicationsContainer {
-    width: 200px;
-    padding: 0 0 10px 10px;
-    vertical-align: top;
-    background-color: #f5f5f5;
-}
-
-#medicationsContainer .heading {
-    background-color: #555;
-    color: #fff;
-    padding: 5px;
+    color: #e60000;
 }
 
 div.medication {
@@ -505,14 +423,12 @@ div.medication {
 #prefetchModifiedInfo {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
     border-left: 0.35rem solid #ffc107;
     border-radius: 0.6rem;
     font-size: 0.9em;
 }
 
 #prefetchModifiedInfo > i {
-    margin-top: 0.15rem;
     color: #997404;
     font-size: 1.25em;
 }

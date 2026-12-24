@@ -26,26 +26,18 @@ div.bpGoal input.error {
 
 /* BP Goal / Other Goals: join each heading to its content panel as a single card, with equal heights side by side */
 
-.goals-section {
-    display: flex;
-    flex-direction: column;
-}
-
 .goals-section > h4.bgd-secondary {
-    margin-bottom: 0;
     border: 1px solid var(--coach-border);
     border-left: 0.35rem solid var(--coach-violet-600);
     border-radius: 0.75rem 0.75rem 0 0;
 }
 
 .goals-section .content-panel {
-    padding: 1.25rem;
     border-top: 0;
     border-radius: 0 0 0.75rem 0.75rem;
 }
 
 .goals-section .goals-hint {
-    padding: 0.6rem 0.75rem;
     border-radius: 0.5rem;
     background-color: var(--coach-lavender-50);
     color: var(--coach-muted);
@@ -62,13 +54,11 @@ div.bpGoal input.error {
 }
 
 .goals-section .bp-goal-separator {
-    margin: 0 0.25rem;
     color: var(--coach-muted);
     font-size: 1.25rem;
 }
 
 .goals-section .bp-goal-unit {
-    margin-left: 0.35rem;
     color: var(--coach-muted);
     font-size: 0.9rem;
 }
@@ -129,7 +119,6 @@ div.bpGoal input.error {
 }
 
 #preventContent .prevent-item-desc {
-    margin-bottom: 0.5rem;
     color: var(--coach-muted);
     font-size: 0.85rem;
     font-style: italic;
@@ -148,7 +137,6 @@ div.bpGoal input.error {
 }
 
 #preventContent .prevent-result {
-    padding: 1.25rem 1rem;
     border: 1px solid var(--coach-lavender-200);
     border-radius: 0.75rem;
     background: linear-gradient(180deg, var(--coach-lavender-50) 0%, var(--coach-lavender-100) 100%);
@@ -166,7 +154,6 @@ div.bpGoal input.error {
 #preventContent .prevent-risk-table {
     --bs-table-bg: transparent;
     --bs-table-border-color: var(--coach-lavender-200);
-    margin: 0.75rem 0 0;
     vertical-align: middle;
 }
 
@@ -235,7 +222,6 @@ div.bpGoal input.error {
 }
 
 #preventContent .prevent-result-note {
-    margin-top: 0.75rem;
     color: var(--coach-muted);
     font-size: 0.9rem;
 }
@@ -245,28 +231,17 @@ div.bpGoal input.error {
 }
 
 #preventContent .prevent-notices {
-    margin-top: 1.5rem;
-    padding-top: 1rem;
     border-top: 1px solid var(--coach-border);
     color: var(--coach-muted);
     font-size: 0.8rem;
 }
 
 #preventContent .prevent-notices h5 {
-    margin-bottom: 0.4rem;
     color: var(--coach-violet-800);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-}
-
-#preventContent .prevent-notices h5:not(:first-child) {
-    margin-top: 1rem;
-}
-
-#preventContent .prevent-notices p {
-    margin-bottom: 0.5rem;
 }
 
 #preventContent .prevent-notices a {
