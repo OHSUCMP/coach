@@ -494,34 +494,33 @@ function populateSummaryDiv() {
             bpPlaceholder.append("<div class='mt-4'>Enter more blood pressures to see average</div>");
 
         } else {
-            if (category !== null) {
-                if (category === BPCategory.NORMAL) {
-                    bpCategory.removeClass('elevated');
-                    bpCategory.removeClass('stageOne');
-                    bpCategory.removeClass('stageTwo');
-                    bpCategory.addClass('normal');
-                    bpCategory.html('Normal');
-                } else if (category === BPCategory.ELEVATED) {
-                    bpCategory.removeClass('normal');
-                    bpCategory.removeClass('stageOne');
-                    bpCategory.removeClass('stageTwo');
-                    bpCategory.addClass('elevated');
-                    bpCategory.html('Elevated');
-                } else if (category === BPCategory.STAGE_ONE) {
-                    bpCategory.removeClass('normal');
-                    bpCategory.removeClass('elevated');
-                    bpCategory.removeClass('stageTwo');
-                    bpCategory.addClass('stageOne');
-                    bpCategory.html('Hypertension Stage 1');
-                } else if (category === BPCategory.STAGE_TWO) {
-                    bpCategory.removeClass('normal');
-                    bpCategory.removeClass('elevated');
-                    bpCategory.removeClass('stageOne');
-                    bpCategory.addClass('stageTwo');
-                    bpCategory.html('Hypertension Stage 2');
-                } else {
-                    console.warn('Unknown category: ' + category);
-                }
+            if (category === BPCategory.NORMAL) {
+                bpCategory.removeClass('elevated');
+                bpCategory.removeClass('stageOne');
+                bpCategory.removeClass('stageTwo');
+                bpCategory.addClass('normal');
+                bpCategory.html('Normal');
+            } else if (category === BPCategory.ELEVATED) {
+                bpCategory.removeClass('normal');
+                bpCategory.removeClass('stageOne');
+                bpCategory.removeClass('stageTwo');
+                bpCategory.addClass('elevated');
+                bpCategory.html('Elevated');
+            } else if (category === BPCategory.STAGE_ONE) {
+                bpCategory.removeClass('normal');
+                bpCategory.removeClass('elevated');
+                bpCategory.removeClass('stageTwo');
+                bpCategory.addClass('stageOne');
+                bpCategory.html('Hypertension Stage 1');
+            } else if (category === BPCategory.STAGE_TWO) {
+                bpCategory.removeClass('normal');
+                bpCategory.removeClass('elevated');
+                bpCategory.removeClass('stageOne');
+                bpCategory.addClass('stageTwo');
+                bpCategory.html('Hypertension Stage 2');
+            } else {
+                console.warn('Unknown BP category: ' + category);
+                bpCategory.hide();
             }
 
             bpNote.removeClass('crisis');
