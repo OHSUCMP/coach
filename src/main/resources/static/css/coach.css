@@ -98,8 +98,6 @@ body {
 .app-navbar-brand {
     display: inline-flex;
     align-items: center;
-    margin-right: 1.25rem;
-    padding: 0.3rem 0;
 }
 
 .app-navbar-brand:focus-visible,
@@ -116,7 +114,6 @@ body {
 }
 
 .app-nav-link.nav-link {
-    padding: 0.55rem 0.75rem;
     border-bottom: 2px solid transparent;
     color: rgba(255, 255, 255, 0.88);
     font-weight: 600;
@@ -134,8 +131,6 @@ body {
     --bs-dropdown-link-active-bg: var(--coach-violet-600);
     --bs-dropdown-link-hover-bg: var(--coach-lavender-100);
     --bs-dropdown-link-hover-color: var(--coach-violet-800);
-    margin-top: 0.5rem;
-    padding: 0.4rem 0;
     border: 1px solid var(--coach-border);
     border-top: 3px solid var(--coach-violet-600);
     border-radius: 0.5rem;
@@ -151,7 +146,6 @@ body {
 }
 
 .app-nav-logout.nav-link {
-    margin-left: 0.25rem;
     border: 1px solid rgba(255, 255, 255, 0.55);
     border-radius: 0.4rem;
 }
@@ -172,8 +166,6 @@ body {
     .app-navbar-collapse {
         max-height: calc(100vh - 80px);
         overflow-y: auto;
-        margin-top: 0.5rem;
-        padding: 0.5rem 0;
         border-top: 1px solid rgba(255, 255, 255, 0.25);
     }
 
@@ -189,21 +181,17 @@ body {
     }
 
     .app-nav-logout.nav-link {
-        margin: 0.5rem 0 0.25rem;
         border-left-width: 1px;
         text-align: center;
     }
 
     .app-dropdown-menu {
-        margin-top: 0;
         box-shadow: none;
     }
 }
 
 /* Patient identity banner shown at the top of each page */
 .patient-banner {
-    margin-top: 0.5rem;
-    padding: 0.65rem 1rem !important;
     border: 1px solid var(--coach-border);
     border-left: 0.35rem solid var(--coach-violet-600);
     border-radius: 0.6rem;
@@ -223,7 +211,6 @@ h4.bgd-secondary {
 
 /* Generic white content panel */
 .content-panel {
-    padding: 1rem;
     border: 1px solid var(--coach-border);
     border-radius: 0.75rem;
     background-color: #ffffff;
@@ -239,8 +226,6 @@ h4.bgd-secondary {
 
 .embedded-video {
     max-width: 960px;
-    margin-right: auto;
-    margin-left: auto;
 }
 
 /* Bootstrap tables using a branded header row */
@@ -279,11 +264,6 @@ h4.bgd-secondary {
 }
 
 /* Footer */
-.footer {
-    margin-top: 2rem;
-    padding-bottom: 1rem;
-}
-
 .footer hr {
     border-top-color: var(--coach-lavender-300);
     opacity: 1;
@@ -308,7 +288,6 @@ h4.bgd-secondary {
 .modalContent {
     background-color: #fefefe;
     margin: 15vh auto; /* 15% from the top and centered */
-    padding: 1.5rem;
     border: 0;
     border-top: 0.4rem solid var(--coach-violet-600);
     border-radius: 0.75rem;
@@ -317,27 +296,15 @@ h4.bgd-secondary {
     line-height: 1.5;
 }
 
-.modalContent > div {
-    margin-bottom: 0.75rem;
-}
-
 .modalContent > h4 {
-    margin: 0 0 0.75rem;
     color: var(--coach-violet-800);
     font-size: 1.35rem;
     font-weight: bold;
     line-height: inherit;
 }
 
-.modalContent .buttonContainer {
-    display: flex;
-    justify-content: flex-end;
-    margin: 1.25rem 0 0;
-}
-
 .timeout-countdown {
     display: inline-block;
-    padding: 0.5rem 0.85rem;
     border-radius: 0.5rem;
     background-color: var(--coach-lavender-100);
     color: var(--coach-violet-800);
@@ -424,7 +391,6 @@ h4.bgd-secondary {
     color: #fff;
     text-align: center;
     border-radius: 6px;
-    padding: 5px 0;
     position: absolute;
     z-index: 1;
     bottom: 100%;

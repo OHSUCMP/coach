@@ -6,7 +6,7 @@
     <title>{{applicationName}} - Completing Handshake</title>
 
     {{>fragments/css}}
-    <link rel="stylesheet" type="text/css" href="{{req.contextPath}}/css/auxiliary.css?v=1">
+    <link rel="stylesheet" type="text/css" href="{{req.contextPath}}/css/auxiliary.css?v=2">
 
     <script type="text/javascript" src="{{req.contextPath}}/webjars/jquery/jquery.min.js"></script>
     <script type="text/javascript" src="{{req.contextPath}}/js/coach.js?v=4"></script>
@@ -82,26 +82,26 @@
     </script>
 </head>
 <body class="aux-page">
-<main class="aux-shell container">
+<main class="aux-shell container d-flex align-items-center justify-content-center py-4">
     <section class="aux-card" aria-labelledby="page-title">
         <div class="row g-0">
-            <div class="col-md-4 aux-brand d-flex flex-row flex-md-column align-items-center justify-content-between justify-content-md-center">
+            <div class="col-md-4 aux-brand p-4 gap-4 d-flex flex-row flex-md-column align-items-center justify-content-between justify-content-md-center">
                 <img src="{{req.contextPath}}/images/coach-logo.png" alt="{{applicationName}}" class="aux-logo">
-                <div class="aux-brand-icon">
+                <div class="aux-brand-icon d-inline-flex flex-shrink-0 align-items-center justify-content-center">
                     <div class="spinner-border" role="status" aria-label="Loading"></div>
                     <span class="fas fa-exclamation-triangle d-none" aria-hidden="true"></span>
                 </div>
             </div>
-            <div class="col-md-8 aux-content">
-                <p class="aux-eyebrow">Secure Sign-In</p>
-                <h1 id="page-title" class="aux-title">Completing Authorization</h1>
+            <div class="col-md-8 p-4 p-md-5">
+                <p class="aux-eyebrow mb-2">Secure Sign-In</p>
+                <h1 id="page-title" class="aux-title mb-3">Completing Authorization</h1>
                 <p class="aux-detail">
                     You will be redirected to {{applicationName}} automatically when authorization is complete.
                 </p>
-                <div class="response aux-status" role="status">
+                <div class="response aux-status mt-3 p-3" role="status">
                     Completing handshake...
                 </div>
-                <p class="aux-note">
+                <p class="aux-note mt-4 mb-0 pt-3">
                     <span class="fas fa-shield-alt me-1" aria-hidden="true"></span>
                     Establishing your secure {{applicationName}} session.
                 </p>

@@ -106,7 +106,7 @@
 </script>
 
 <div class="container">
-    <div class="patient-banner fs-4">
+    <div class="patient-banner fs-4 mt-2 py-2 px-3">
         <i class="fas fa-user color-primary"></i>&nbsp;<strong>{{patient.name}}</strong> - {{patient.age}} years {{patient.gender}}
     </div>
     <div id="mostRecentBPReadingTS" class="hidden">{{#mostRecentBPReadingTS}}{{.}}{{/mostRecentBPReadingTS}}</div>
@@ -118,7 +118,7 @@
             <button class="nav-link" id="historical-tab" data-bs-toggle="tab" data-bs-target="#historical" type="button" role="tab" aria-controls="historical" aria-selected="false">Historical Readings</button>
         </li>
     </ul>
-    <div class="tab-content" id="tab-content">
+    <div class="tab-content px-3 pb-3" id="tab-content">
         <div class="tab-pane fade show active" id="entry" role="tabpanel" aria-labelledby="entry-tab">
             <div id="vitalsEntryContainer" class="mt-3">
                 <h4 class="p-2 bgd-secondary">
@@ -133,7 +133,7 @@
                     </div>
                     <div class="row mb-3">
                         <div id="firstMeasurementContainer" class="col-md-6 validationGroup required">
-                            <h4>First Measurement</h4>
+                            <h4 class="mb-0">First Measurement</h4>
                             <div class="field input-group mt-3 required">
                                 <input id="systolic1" type="text" class="form-control" placeholder="Systolic" aria-label="Systolic" data-min="50" data-max="300" aria-describedby="sbp-unit-addon1">
                                 <span class="input-group-text" id="sbp-unit-addon1">mm Hg</span>
@@ -148,7 +148,7 @@
                             </div>
                         </div>
                         <div id="secondMeasurementContainer" class="col-md-6 validationGroup">
-                            <h4>Second Measurement <span class="emphasized">(Re-measure in 5 minutes)</span></h4>
+                            <h4 class="mb-0">Second Measurement <span class="emphasized">(Re-measure in 5 minutes)</span></h4>
                             <div class="field input-group mt-3 required">
                                 <input id="systolic2" type="text" class="form-control" placeholder="Systolic" aria-label="Systolic" data-min="50" data-max="300" aria-describedby="sbp-unit-addon2">
                                 <span class="input-group-text" id="sbp-unit-addon2">mm Hg</span>
@@ -227,7 +227,7 @@
                     </div>
                 </div>
                 <a name="instructions"></a>
-                <div id="protocol" class="mb-3">
+                <div id="protocol" class="p-3 mb-3">
                     <div class="row mb-3 justify-content-center">
                         <div class="col">
                             <span class="fs-3 d-flex justify-content-center mb-4">Blood Pressure Measurement Instructions</span>

@@ -55,14 +55,14 @@ function populateMedications() {
     if (Array.isArray(data) && data.length > 0) {
         let arr = [];
         data.forEach(function(m) {
-            arr.push('<span class="medication summaryValue" data-system="' + escapeHtml(m.system) + '" data-code="' + escapeHtml(m.code) + '">' +
+            arr.push('<span class="medication summaryValue py-1 px-2" data-system="' + escapeHtml(m.system) + '" data-code="' + escapeHtml(m.code) + '">' +
                 escapeHtml(m.description) +
                 '</span>');
         });
 
         let el = $('#currentMedications');
-        let html = '<div class="summaryHeader"><h4 class="summaryLabel"><i class="fas fa-pills" aria-hidden="true"></i> Your Active Antihypertensive Medications</h4></div>' +
-            '<div class="summaryBody">' + arr.join(' ') + '</div>';
+        let html = '<div class="summaryHeader d-flex flex-wrap align-items-center row-gap-1 column-gap-3 py-2 px-3"><h4 class="summaryLabel mb-0"><i class="fas fa-pills" aria-hidden="true"></i> Your Active Antihypertensive Medications</h4></div>' +
+            '<div class="d-flex flex-wrap align-items-center gap-2 py-2 px-3">' + arr.join(' ') + '</div>';
 
         $(el).html(html);
     }
@@ -117,13 +117,13 @@ function populateAdverseEvents() {
     if (Array.isArray(data) && data.length > 0) {
         let arr = [];
         data.forEach(function(ae) {
-            arr.push('<span class="adverseEvent summaryValue" data-system="' + escapeHtml(ae.system) + '" data-code="' + escapeHtml(ae.code) + '">' +
+            arr.push('<span class="adverseEvent summaryValue py-1 px-2" data-system="' + escapeHtml(ae.system) + '" data-code="' + escapeHtml(ae.code) + '">' +
                 escapeHtml(ae.description) +
                 '</span>');
         });
 
-        let html = '<div class="summaryHeader"><h4 class="summaryLabel"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Your Adverse Events</h4></div>' +
-            '<div class="summaryBody">' + arr.join(' ') + '</div>';
+        let html = '<div class="summaryHeader d-flex flex-wrap align-items-center row-gap-1 column-gap-3 py-2 px-3"><h4 class="summaryLabel mb-0"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Your Adverse Events</h4></div>' +
+            '<div class="d-flex flex-wrap align-items-center gap-2 py-2 px-3">' + arr.join(' ') + '</div>';
 
         $('#adverseEvents').html(html);
     }
@@ -188,17 +188,17 @@ function populateOmronStatus(data) {
             total += e.count;
             items += '<li>' + escapeHtml(e.message) + (e.count > 1 ? ' <span class="omronErrorCount">(' + e.count + '&times;)</span>' : '') + '</li>';
         });
-        errorsHtml = '<details class="omronErrorDetails">' +
+        errorsHtml = '<details class="omronErrorDetails mt-3 py-2 px-3">' +
             '<summary><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> ' + total +
             (total === 1 ? ' problem' : ' problems') + ' occurred during the last synchronization</summary>' +
-            '<ul>' + items + '</ul></details>';
+            '<ul class="mt-2 mb-0 ps-4">' + items + '</ul></details>';
     }
     $('#omronErrors').html(errorsHtml);
 }
 
 function refreshChart() {
     // calling buildChart() without first replacing the DOM element creates wonkiness
-    $('#chart').replaceWith('<canvas id="chart"></canvas>');
+    $('#chart').replaceWith('<canvas id="chart" class="pb-4"></canvas>');
     getBloodPressureObservations(function(bpdata) {
         window.bpdata = bpdata;
         window.bpchart = {};
@@ -414,7 +414,7 @@ function populateSummaryDiv() {
     let diastolic = $('#diastolic');
 
     if (twoCrisisBPs || crisisBP || twoLowCrisisBPs || lowCrisisBP) {
-        bpIcon.html("<img src='/images/critical-icon.png' class='bp-icon' alt='Critical' /><span class='tiptext'>Your most recent BP is very high. Check the Resources tab to learn more about what to do.</span>");
+        bpIcon.html("<img src='/images/critical-icon.png' class='bp-icon' alt='Critical' /><span class='tiptext py-1'>Your most recent BP is very high. Check the Resources tab to learn more about what to do.</span>");
         bpIcon.show();
         removeBootstrapCols(bpIndicatorContainer);
         chartContainer.hide();
@@ -471,10 +471,10 @@ function populateSummaryDiv() {
 
         } else {
             if (aboveGoal) {
-                bpIcon.html("<img src='/images/stoplight-yellow.png' class='bp-icon' alt='Above Goal' /><span class='tiptext'>Your average BP is above goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
+                bpIcon.html("<img src='/images/stoplight-yellow.png' class='bp-icon' alt='Above Goal' /><span class='tiptext py-1'>Your average BP is above goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
                 bpNote.html('Your BP is above your goal!');
             } else {
-                bpIcon.html("<img src='/images/stoplight-green.png' class='bp-icon' alt='At or Below Goal' /><span class='tiptext'>Your average BP is at goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
+                bpIcon.html("<img src='/images/stoplight-green.png' class='bp-icon' alt='At or Below Goal' /><span class='tiptext py-1'>Your average BP is at goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
                 bpNote.html('You reached your goal!');
             }
 
@@ -519,7 +519,7 @@ function buildPointStyleArray(data) {
 
 function updateChart() {
     // calling buildChart() without first replacing the DOM element creates wonkiness
-    $('#chart').replaceWith('<canvas id="chart"></canvas>');
+    $('#chart').replaceWith('<canvas id="chart" class="pb-4"></canvas>');
     buildChart();
 }
 

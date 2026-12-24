@@ -1,16 +1,10 @@
 /* recommendation sub-headings; :where() keeps specificity at that of a bare "h5" so that more specific
    rules below (e.g. .card .summary, .goalsContainer *) continue to override the size */
 :where(#recommendationsContainer) h5 {
-    margin: 0;
     color: black;
     font-size: large;
     font-weight: bold;
     line-height: inherit;
-}
-
-.recommendation {
-    display: block;
-    margin: 0;
 }
 
 .recommendation > h5 {
@@ -18,7 +12,6 @@
     border-left: 0.3rem solid #5e48a3;
     border-radius: 0.4rem;
     color: #2a1f4a;
-    padding: 0.35em 0.6em;
 }
 
 .recommendation > .description {
@@ -27,23 +20,13 @@
     margin-bottom: 2em;
 }
 
-.cardsContainer {
-    display: block;
-}
-
 .card {
     display: block;
     background-color: #ffffff;
-    padding: 0.5em;
-    margin: 0.5em 0 0.5em 0;
     border: 1px solid #e3dfee;
     border-radius: 0.6rem;
     box-shadow: 0 0.25rem 0.75rem rgba(42, 31, 74, 0.06);
     font-size: small;
-}
-
-.card .icon {
-    margin-right: 1.5em;
 }
 
 .card .content {
@@ -96,10 +79,6 @@
     padding: 10px;
 }
 
-.counselingContainer ul.actions {
-    margin-top: 0;
-}
-
 /* keep synced with goals.css */
 .goal, .linksContainer, .bpGoal {
     background-color: #f8f6fd;
@@ -114,22 +93,15 @@ span.adverseEvent {
 .adverseEventsContainer {
     border: 1px solid red;
     background-color: #ffeeee;
-    padding: 2px 4px 2px 4px;
 }
 
 div.adverseEvent {
     background-color: #ffff99;
-    padding: 5px;
-    margin-bottom: 5px;
     width: 390px;
 }
 
 .goalsContainer *, .linksContainer *, .counselingContainer *, .adverseEventsContainer * {
     font-size: small;
-}
-
-.goalsContainer .action ul, .linksContainer .action ul, .adverseEventsContainer .action ul {
-    margin-top: 0;
 }
 
 .bpGoal input.systolic {
@@ -149,7 +121,6 @@ img.icon {
 }
 
 .goal-input {
-    margin-top: .8em;
     width: 100%;
 }
 

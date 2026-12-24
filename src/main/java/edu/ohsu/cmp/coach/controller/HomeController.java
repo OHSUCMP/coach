@@ -96,7 +96,7 @@ public class HomeController extends BaseController {
             setCommonViewComponents(sessionId, model);
             model.addAttribute("sessionEstablished", true);
             model.addAttribute("loessBandwidth", bandwidthOverride == null ? -1:bandwidthOverride);
-            model.addAttribute("pageStyles", new String[] { "home.css?v=16", "recommendations.css?v=4" });
+            model.addAttribute("pageStyles", new String[] { "home.css?v=17", "recommendations.css?v=5" });
             model.addAttribute("pageWebjars", new String[] {
                     "jquery.inputmask/jquery.inputmask.js",
                     "jquery.inputmask/bindings/inputmask.binding.js",
@@ -108,8 +108,8 @@ public class HomeController extends BaseController {
             model.addAttribute("pageScripts", new String[] {
                     "science.js/science.v1.js",
                     "science.js/lib/d3/d3.js",
-                    "home.js?v=10",
-                    "recommendations.js?v=5",
+                    "home.js?v=11",
+                    "recommendations.js?v=6",
                     "bpchart.js"
             });
             model.addAttribute("patient", workspace.getPatient());
