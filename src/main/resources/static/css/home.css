@@ -379,7 +379,7 @@ div.chartKeyItem {
     background-color: var(--coach-lavender-300);
 }
 
-#bpNote {
+#bpCategory, #bpNote {
     flex-basis: 100%;
     border: 1px solid var(--coach-lavender-200);
     border-radius: 0.5rem;
@@ -389,14 +389,24 @@ div.chartKeyItem {
     font-weight: bold;
 }
 
-#bpNote.aboveGoal {
+#bpCategory.normal, #bpNote.atOrBelowGoal {
+    border-color: #009933;
+    background-color:#a4dbb6;
+}
+
+#bpCategory.elevated, #bpNote.aboveGoal {
     border-color: #cbcb00;
     background-color:#f9f99f;
 }
 
-#bpNote.atOrBelowGoal {
-    border-color: #009933;
-    background-color:#a4dbb6;
+#bpCategory.stageOne {
+    border-color: #995200;
+    background-color: #e2ceb6;
+}
+
+#bpCategory.stageTwo {
+    border-color: #cc4400;
+    background-color: #eec1aa;
 }
 
 #bpNote.crisis {

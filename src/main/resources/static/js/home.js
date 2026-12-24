@@ -344,6 +344,26 @@ function calculateAverageBP(bps) {
     return null;
 }
 
+const BPCategory = {
+    NORMAL: "normal",
+    ELEVATED: "elevated",
+    STAGE_ONE: "stage-one",
+    STAGE_TWO: "stage-two"
+};
+
+function getBPCategory(systolic, diastolic) {
+    if (systolic < 120 && diastolic < 80) {
+        return BPCategory.NORMAL;
+    } else if (systolic >= 120 && systolic <= 129 && diastolic < 80) {
+        return BPCategory.ELEVATED;
+    } else if (systolic >= 140 || diastolic >= 90) {
+        return BPCategory.STAGE_TWO;
+    } else {
+        // necessarily (systolic >= 130 && systolic <= 139) || (diastolic >= 80 && diastolic <= 89)
+        return BPCategory.STAGE_ONE;
+    }
+}
+
 function isCrisisBP(bp) {
     return bp.systolic.value >= 180 || bp.diastolic.value >= 120
 }
@@ -382,6 +402,7 @@ function populateSummaryDiv() {
     let avgSystolic = 0;
     let avgDiastolic = 0;
     let aboveGoal = false;
+    let category = null;
 
     let hasData = Array.isArray(window.bpdata) && window.bpdata.length > 0;
     if (hasData) {
@@ -397,7 +418,7 @@ function populateSummaryDiv() {
         if (avg) {
             avgSystolic = Math.round(avg.systolic);
             avgDiastolic = Math.round(avg.diastolic);
-
+            category = getBPCategory(avgSystolic, avgDiastolic);
             let currentBPGoal = getCurrentBPGoal();
             aboveGoal = avgSystolic > currentBPGoal.systolic || avgDiastolic > currentBPGoal.diastolic;
         }
@@ -409,6 +430,7 @@ function populateSummaryDiv() {
     let bpPlaceholder = $('#bpPlaceholder');
     let bpContainer = $('#bpContainer');
     let bpLabel = $('#bpLabel');
+    let bpCategory = $('#bpCategory');
     let bpNote = $('#bpNote');
     let systolic = $('#systolic');
     let diastolic = $('#diastolic');
@@ -427,6 +449,7 @@ function populateSummaryDiv() {
         systolic.addClass('crisis');
         diastolic.html(mostRecentBP.diastolic.value);
         diastolic.addClass('crisis');
+        bpCategory.hide();
         if (twoCrisisBPs) {
             bpNote.html('WARNING: Your most recent BP is still very high. Take action below.');
         } else if (crisisBP) {
@@ -443,6 +466,7 @@ function populateSummaryDiv() {
         removeBootstrapCols(bpIndicatorContainer);
         chartContainer.hide();
         bpIcon.hide();
+        bpCategory.hide();
         bpNote.hide();
 
         if (mostRecentBP.systolic === undefined || mostRecentBP.diastolic === undefined) {
@@ -470,6 +494,36 @@ function populateSummaryDiv() {
             bpPlaceholder.append("<div class='mt-4'>Enter more blood pressures to see average</div>");
 
         } else {
+            if (category !== null) {
+                if (category === BPCategory.NORMAL) {
+                    bpCategory.removeClass('elevated');
+                    bpCategory.removeClass('stageOne');
+                    bpCategory.removeClass('stageTwo');
+                    bpCategory.addClass('normal');
+                    bpCategory.html('Normal');
+                } else if (category === BPCategory.ELEVATED) {
+                    bpCategory.removeClass('normal');
+                    bpCategory.removeClass('stageOne');
+                    bpCategory.removeClass('stageTwo');
+                    bpCategory.addClass('elevated');
+                    bpCategory.html('Elevated');
+                } else if (category === BPCategory.STAGE_ONE) {
+                    bpCategory.removeClass('normal');
+                    bpCategory.removeClass('elevated');
+                    bpCategory.removeClass('stageTwo');
+                    bpCategory.addClass('stageOne');
+                    bpCategory.html('Hypertension Stage 1');
+                } else if (category === BPCategory.STAGE_TWO) {
+                    bpCategory.removeClass('normal');
+                    bpCategory.removeClass('elevated');
+                    bpCategory.removeClass('stageOne');
+                    bpCategory.addClass('stageTwo');
+                    bpCategory.html('Hypertension Stage 2');
+                } else {
+                    console.warn('Unknown category: ' + category);
+                }
+            }
+
             bpNote.removeClass('crisis');
             if (aboveGoal) {
                 bpIcon.html("<img src='/images/stoplight-yellow.png' class='bp-icon' alt='Above Goal' /><span class='tiptext py-1'>Your average BP is above goal. Average is calculated based on a maximum of 12 recent readings. Check the Resources tab to learn more about what to do.</span>");
