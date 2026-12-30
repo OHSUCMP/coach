@@ -57,12 +57,14 @@ public class UserWorkspace {
     private static final String CACHE_ADVERSE_EVENT = "AdverseEvent";
     private static final String CACHE_GOAL = "Goal";
     private static final String CACHE_MEDICATION = "Medication";
+    private static final String CACHE_HISTORICAL_MEDICATION_REQUEST = "HistoricalMedicationRequest";
     private static final String CACHE_ORDER_SERVICE_REQUEST = "OrderServiceRequest";
 
     private static final String CACHE_CONDITION_ENCOUNTER_DIAGNOSIS = "EncounterDiagnosisCondition";
     private static final String CACHE_PROBLEM_LIST_CONDITION = "ProblemListCondition";
     private static final String CACHE_SMOKING_OBSERVATIONS = "SmokingObservations";
     private static final String CACHE_DRINKING_OBSERVATIONS = "DrinkingObservations";
+    private static final String CACHE_STOP_BANG_OBSERVATIONS = "StopBangObservations";
     private static final String CACHE_OTHER_SUPPLEMENTAL_RESOURCES = "OtherSupplementalResources";
 
     private final ApplicationContext ctx;
@@ -242,9 +244,11 @@ public class UserWorkspace {
                 getEncounterDiagnosisConditions();
                 getRemoteAdverseEvents();
                 getMedications();
+                getHistoricalMedicationRequests();
                 getProblemListConditions();
                 getSmokingObservations();
                 getDrinkingObservations();
+                getStopBangObservations();
                 getOtherSupplementalResources();
                 refreshHypotensionAdverseEvents();
                 getAllCards();
@@ -786,6 +790,34 @@ public class UserWorkspace {
         });
     }
 
+    /**
+     * @return a Bundle of completed, stopped, and on-hold MedicationRequests.  these are intentionally kept separate
+     *         from getMedications(), which must only ever represent medications that are currently active
+     */
+    public Bundle getHistoricalMedicationRequests() {
+        return bundleCache.get(CACHE_HISTORICAL_MEDICATION_REQUEST, new Function<String, Bundle>() {
+            @Override
+            public Bundle apply(String s) {
+                long start = System.currentTimeMillis();
+                logger.info("BEGIN build Historical MedicationRequests for session={}", sessionId);
+
+                EHRService svc = ctx.getBean(EHRService.class);
+                CompositeBundle compositeBundle = new CompositeBundle();
+
+                try {
+                    compositeBundle.consume(svc.getHistoricalMedicationRequests(sessionId));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("Historical MedicationRequests", e);
+                }
+
+                logger.info("DONE building Historical MedicationRequests for session={} (size={}, took {}ms)",
+                        sessionId, compositeBundle.size(), System.currentTimeMillis() - start);
+
+                return compositeBundle.getBundle();
+            }
+        });
+    }
+
     public Bundle getProblemListConditions() {
         return bundleCache.get(CACHE_PROBLEM_LIST_CONDITION, new Function<String, Bundle>() {
             @Override
@@ -891,6 +923,31 @@ public class UserWorkspace {
         });
     }
 
+    public Bundle getStopBangObservations() {
+        return bundleCache.get(CACHE_STOP_BANG_OBSERVATIONS, new Function<String, Bundle>() {
+            @Override
+            public Bundle apply(String s) {
+                long start = System.currentTimeMillis();
+                logger.info("BEGIN build STOP-BANG Observations for session={}", sessionId);
+
+                EHRService svc = ctx.getBean(EHRService.class);
+                CompositeBundle compositeBundle = new CompositeBundle();
+
+                try {
+                    // no lookback period, as the recommendation engine considers the most recent score, regardless of age
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getStopBangCodings()), null, null));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("STOP-BANG Observations", e);
+                }
+
+                logger.info("DONE building STOP-BANG Observations for session={} (size={}, took {}ms)",
+                        sessionId, compositeBundle.size(), System.currentTimeMillis() - start);
+
+                return compositeBundle.getBundle();
+            }
+        });
+    }
+
     public Bundle getOtherSupplementalResources() {
         return bundleCache.get(CACHE_OTHER_SUPPLEMENTAL_RESOURCES, new Function<String, Bundle>() {
             @Override
@@ -927,6 +984,12 @@ public class UserWorkspace {
                     compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getPreventEGFRCodings()), fcm.getEgfrLookbackPeriod(), null));
                 } catch (Exception e) {
                     handleSupplementalResourceException("eGFR Observations", e);
+                }
+
+                try {
+                    compositeBundle.consume(svc.getObservations(sessionId, FhirUtil.toCodeParamString(fcm.getPotassiumCodings()), fcm.getPotassiumLookbackPeriod(), null));
+                } catch (Exception e) {
+                    handleSupplementalResourceException("Potassium Observations", e);
                 }
 
                 logger.info("DONE building Supplemental Resources for session={} (size={}, took {}ms)",
