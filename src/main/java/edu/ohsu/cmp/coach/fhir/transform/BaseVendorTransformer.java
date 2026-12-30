@@ -150,6 +150,14 @@ public abstract class BaseVendorTransformer implements VendorTransformer {
     }
 
     @Override
+    public String getHistoricalMedicationRequestQuery(String patientId) {
+        String historicalMedicationRequestQuery = workspace.getFhirQueryManager().getHistoricalMedicationRequestQuery();
+        return buildQuery(historicalMedicationRequestQuery, params()
+                .add(TOKEN_SUBJECT, patientId)
+        );
+    }
+
+    @Override
     public String getProcedureQuery(String patientId) {
         String procedureQuery = workspace.getFhirQueryManager().getProcedureQuery();
         return buildQuery(procedureQuery, params()
