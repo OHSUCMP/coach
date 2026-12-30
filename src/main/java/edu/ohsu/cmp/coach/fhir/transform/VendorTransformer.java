@@ -23,6 +23,7 @@ public interface VendorTransformer {
     String getGoalQuery(String patientId);
 //    String getMedicationStatementQuery(String patientId);
     String getMedicationRequestQuery(String patientId);
+    String getHistoricalMedicationRequestQuery(String patientId);
     String getProcedureQuery(String patientId);
     String getServiceRequestQuery(String patientId);
 
