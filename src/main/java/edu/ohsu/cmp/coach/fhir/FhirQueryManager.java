@@ -22,6 +22,7 @@ public class FhirQueryManager {
 //    @Value("${MedicationStatement.Query}")      private String medicationStatementQuery;
 //    @Value("${MedicationStatement.Strategy}")   private FhirStrategy medicationStatementStrategy;
     @Value("${MedicationRequest.Query}")        private String medicationRequestQuery;
+    @Value("${MedicationRequest.Historical.Query:}") private String historicalMedicationRequestQuery;   // optional
     @Value("${MedicationRequest.Strategy}")     private FhirStrategy medicationRequestStrategy;
     @Value("${Medication.Strategy}")            private FhirStrategy medicationStrategy;
     @Value("${Procedure.Query}")                private String procedureQuery;
@@ -88,6 +89,10 @@ public class FhirQueryManager {
 
     public String getMedicationRequestQuery() {
         return medicationRequestQuery;
+    }
+
+    public String getHistoricalMedicationRequestQuery() {
+        return historicalMedicationRequestQuery;
     }
 
     public FhirStrategy getMedicationRequestStrategy() {
