@@ -109,6 +109,9 @@ public class CodeSystemUtil {
     }
 
     public static boolean matches(String system1, String system2) {
+        // identical systems always match, even if they are not in the list above (e.g. EHR-specific systems)
+        if (system1 != null && system1.equals(system2)) return true;
+
         List<CodeSystemInfo> system1list = getCodeSystems(system1);
         List<CodeSystemInfo> system2list = getCodeSystems(system2);
 
