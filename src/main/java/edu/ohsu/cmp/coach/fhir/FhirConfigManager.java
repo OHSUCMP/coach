@@ -41,6 +41,15 @@ public class FhirConfigManager {
     private static final String CHOLESTEROL_LOOKBACK_PERIOD = "3y";
     private static final String EGFR_LOOKBACK_PERIOD = "3y";
 
+    // potassium codings and lookback period match those used by the ResistantSecondaryHypertension recommendation
+    private static final List<Coding> POTASSIUM_CODINGS = List.of(
+            new Coding("http://loinc.org", "22760-3", "Potassium [Mass/volume] in Serum or Plasma"),
+            new Coding("http://loinc.org", "2823-3", "Potassium [Moles/volume] in Serum or Plasma"),
+            new Coding("http://loinc.org", "6298-4", "Potassium [Moles/volume] in Blood")
+    );
+    private static final String POTASSIUM_LOOKBACK_PERIOD = "1y";
+    public static final Coding STOP_BANG_COMMON_CODING = new Coding("http://snomed.info/sct", "1367637007", "STOP-Bang questionnaire score");
+
     @Autowired
     private Environment env;
 
@@ -85,6 +94,8 @@ public class FhirConfigManager {
     private Coding preventHDLCoding = null;
     private List<String> preventDiabetesICD10Prefixes = null;
     private List<Coding> preventEGFRCodings = null;
+
+    private List<Coding> stopBangCodings = null;
 
 
     public Coding getEncounterClassHomeCoding() {   // ambulatory class to attach to crafted home encounters
@@ -443,6 +454,28 @@ public class FhirConfigManager {
 
     public String getEgfrLookbackPeriod() {
         return EGFR_LOOKBACK_PERIOD;
+    }
+
+    public List<Coding> getPotassiumCodings() {
+        return POTASSIUM_CODINGS;
+    }
+
+    public String getPotassiumLookbackPeriod() {
+        return POTASSIUM_LOOKBACK_PERIOD;
+    }
+
+    /**
+     * @return a List of Codings that identify an Observation as a STOP-BANG score.  if none are configured, this
+     *         defaults to the common STOP-BANG coding
+     */
+    public List<Coding> getStopBangCodings() {
+        if (stopBangCodings == null) {
+            List<Coding> list = buildCodings(env.getProperty("stop-bang.codings"));
+            stopBangCodings = list.isEmpty() ?
+                    List.of(STOP_BANG_COMMON_CODING) :
+                    list;
+        }
+        return stopBangCodings;
     }
 
 ///////////////////////////////////////////////////////////////////
