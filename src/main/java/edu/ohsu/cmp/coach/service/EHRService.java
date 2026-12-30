@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 
@@ -387,12 +389,36 @@ public class EHRService extends BaseService {
         logger.info("getting MedicationRequests for session={}", sessionId);
         UserWorkspace workspace = userWorkspaceService.get(sessionId);
         FHIRCredentialsWithClient fcc = workspace.getFhirCredentialsWithClient();
+        return getMedicationRequests(workspace, fcc,
+                workspace.getVendorTransformer().getMedicationRequestQuery(fcc.getCredentials().getPatientId()),
+                EnumSet.of(MedicationRequest.MedicationRequestStatus.ACTIVE)
+        );
+    }
 
+    /**
+     * @param sessionId
+     * @return a Bundle of MedicationRequests that are not currently active, but which were previously.  May be null if
+     *         the associated query is not configured
+     */
+    public Bundle getHistoricalMedicationRequests(String sessionId) throws DataException, ConfigurationException, IOException {
+        logger.info("getting historical MedicationRequests for session={}", sessionId);
+        UserWorkspace workspace = userWorkspaceService.get(sessionId);
+        FHIRCredentialsWithClient fcc = workspace.getFhirCredentialsWithClient();
+        return getMedicationRequests(workspace, fcc,
+                workspace.getVendorTransformer().getHistoricalMedicationRequestQuery(fcc.getCredentials().getPatientId()),
+                EnumSet.of(MedicationRequest.MedicationRequestStatus.COMPLETED,
+                        MedicationRequest.MedicationRequestStatus.STOPPED,
+                        MedicationRequest.MedicationRequestStatus.ONHOLD)
+        );
+    }
+
+    private Bundle getMedicationRequests(UserWorkspace workspace, FHIRCredentialsWithClient fcc, String query,
+                                         Set<MedicationRequest.MedicationRequestStatus> validStatuses) throws DataException, ConfigurationException, IOException {
         final List<Coding> validRouteCodings = getValidMedicationRouteCodings();
         final List<Coding> validFormCodings = getValidMedicationFormCodings();
 
         Bundle bundle = fhirService.search(fcc, workspace.getFhirQueryManager().getMedicationRequestStrategy(),
-                workspace.getVendorTransformer().getMedicationRequestQuery(fcc.getCredentials().getPatientId()),
+                query,
                 new Function<ResourceWithBundle, Boolean>() {
                     @Override
                     public Boolean apply(ResourceWithBundle resourceWithBundle) {
@@ -400,7 +426,7 @@ public class EHRService extends BaseService {
                         if (resource instanceof MedicationRequest) {
                             MedicationRequest mr = (MedicationRequest) resource;
 
-                            if (mr.getStatus() != MedicationRequest.MedicationRequestStatus.ACTIVE) {
+                            if ( ! validStatuses.contains(mr.getStatus()) ) {
                                 logger.debug("removing MedicationRequest {} - invalid status", mr.getId());
                                 return false;
                             }
