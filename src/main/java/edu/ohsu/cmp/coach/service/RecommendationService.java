@@ -11,6 +11,7 @@ import edu.ohsu.cmp.coach.entity.Counseling;
 import edu.ohsu.cmp.coach.entity.MyGoal;
 import edu.ohsu.cmp.coach.exception.DataException;
 import edu.ohsu.cmp.coach.fhir.CompositeBundle;
+import edu.ohsu.cmp.coach.fhir.FhirConfigManager;
 import edu.ohsu.cmp.coach.fhir.transform.BaseVendorTransformer;
 import edu.ohsu.cmp.coach.fhir.transform.DefaultVendorTransformer;
 import edu.ohsu.cmp.coach.fhir.transform.VendorTransformer;
@@ -151,8 +152,10 @@ public class RecommendationService extends BaseService {
             compositeBundle.consume(buildAdverseEventsBundle(sessionId, p.getId()));
             compositeBundle.consume(buildConditionsBundle(sessionId, p.getId()));
             compositeBundle.consume(buildMedicationsBundle(sessionId));
+            compositeBundle.consume(buildHistoricalMedicationsBundle(sessionId));
             compositeBundle.consume(buildNormalizedSmokingObservations(sessionId));
             compositeBundle.consume(buildNormalizedDrinkingObservations(sessionId));
+            compositeBundle.consume(buildNormalizedStopBangObservations(sessionId));
             compositeBundle.consume(workspace.getOtherSupplementalResources());
 
             HookRequest hookRequest = new HookRequest(fcc.getCredentials(), compositeBundle.getBundle());
@@ -542,6 +545,34 @@ public class RecommendationService extends BaseService {
         return bundle.getBundle();
     }
 
+    private Bundle buildHistoricalMedicationsBundle(String sessionId) {
+        CompositeBundle bundle = new CompositeBundle();
+        UserWorkspace workspace = userWorkspaceService.get(sessionId);
+
+        Bundle sourceBundle = workspace.getHistoricalMedicationRequests();
+        for (Bundle.BundleEntryComponent entry : sourceBundle.getEntry()) {
+            if (entry.hasResource() && entry.getResource() instanceof MedicationRequest mr) {
+                if (mr.hasMedicationReference()) {
+                    // CQF-Ruler ignores Medications in the prefetch, and instead queries the FHIR server for each one that
+                    // is referenced.  include the medication's code directly, to prevent it from doing that
+                    Medication m = FhirUtil.getResourceFromContainedOrBundleByReference(mr, sourceBundle, Medication.class, mr.getMedicationReference());
+                    if (m == null || ! m.hasCode()) {
+                        logger.warn("no Medication code found for historical MedicationRequest {} - skipping -", mr.getId());
+                        continue;
+                    }
+                    mr = mr.copy();
+                    mr.setMedication(m.getCode());
+                }
+
+                if (mr.hasMedicationCodeableConcept()) {
+                    bundle.consume(mr);
+                }
+            }
+        }
+
+        return bundle.getBundle();
+    }
+
     private MedicationRequest buildFakeMedicationRequest(String patientId) {
         MedicationRequest mr = new MedicationRequest();
 
@@ -762,5 +793,24 @@ public class RecommendationService extends BaseService {
         );
 
         return normalized;
+    }
+
+    private Bundle buildNormalizedStopBangObservations(String sessionId) {
+        CompositeBundle bundle = new CompositeBundle();
+        UserWorkspace workspace = userWorkspaceService.get(sessionId);
+
+        Bundle sourceBundle = workspace.getStopBangObservations();
+        for (Bundle.BundleEntryComponent entry : sourceBundle.getEntry()) {
+            if (entry.hasResource() && entry.getResource() instanceof Observation o) {
+                // the recommendation engine only recognizes the common STOP-BANG coding, so ensure that it's present
+                Observation normalized = o.copy();
+                if ( ! FhirUtil.hasCoding(normalized.getCode(), FhirConfigManager.STOP_BANG_COMMON_CODING) ) {
+                    normalized.getCode().addCoding(FhirConfigManager.STOP_BANG_COMMON_CODING.copy());
+                }
+                bundle.consume(normalized);
+            }
+        }
+
+        return bundle.getBundle();
     }
 }
